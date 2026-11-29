@@ -56,7 +56,7 @@ substances, legality stated for international content). Paid ads are not an opti
 ## Added by sprint 2026-11-09
 - [x] Merge or cross-link `what-is-psychedelic-integration` and the new integration-after-retreat guide to avoid cannibalising queries. (pr) — merged into one guide 2026-11-10.
 - [x] Add verified Medicare mental-health-plan details to the integration guide once Adam supplies a source. (adam) — added 2026-11-10 from health.gov.au Better Access page (updated 6 Feb 2026).
-- [ ] Move metadata for index pages (/guides/, hubs) into a content file so `auto` can edit them. (pr — code)
+- [ ] [planned 2026-12-07] Move metadata for index pages (/guides/, hubs) into a content file so `auto` can edit them. (pr — code)
 
 ## Added by report 2026-11-09
 - [ ] [planned 2026-11-23] /retreats/ayahuasca/ is the top search-click page but ranks around position 34; strengthen its title, intro and internal links from the legal and cost guides. (pr)
@@ -65,7 +65,7 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] AI Assistant referrals rose to 5 sessions: keep guides concise and sourced, and watch this channel. (auto)
 
 ## Added by sprint 2026-11-16
-- [ ] Listing pages: add a "next step" block linking to the destination page, category guide and 2–3 related listings (listings have no `relatedListings`), to push operator clicks. (pr — code)
+- [ ] [planned 2026-12-07] Listing pages: add a "next step" block linking to the destination page, category guide and 2–3 related listings (listings have no `relatedListings`), to push operator clicks. (pr — code)
 - [x] When PR #37's listing-page signup merges, pass `source="listing"` to it. (pr) — done 2026-11-10 in PR #40 (the signup came from PR #39).
 - [ ] Re-verify cost-guide AUD figures with an "as of" date, then set `lastReviewed`. (adam/pr)
 
@@ -74,7 +74,7 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] [planned 2026-11-30] A reason to subscribe beyond the monthly digest: e.g. the vetting checklist as a printable one-pager sent on signup (needs a MailerLite welcome automation). (adam + pr)
 - [ ] /guides/ index ranks near page one for "psilocybin retreat australia" and "psychedelic retreats australia" with no clicks: once the 2026-11-10 metadata has had 3-4 weeks, review its title/description and add a short intro naming those topics. (pr)
 - [ ] /retreats/ and /retreats/psilocybin/ get views but no operator clicks: check the "Find an operator" step is prominent after the redesign. (pr)
-- [ ] New guides toward the pages-live target: "What happens at a Netherlands truffle retreat", "Travel insurance and psychedelic retreats". (pr)
+- [ ] [planned 2026-12-07: Netherlands truffle guide] New guides toward the pages-live target: "What happens at a Netherlands truffle retreat", "Travel insurance and psychedelic retreats". (pr)
 - [ ] Plan dates run one week ahead of the calendar (the plan written on Monday 16 Nov is "week of 2026-11-23") because the sprint's guard keys on the done file name; harmless, but worth realigning by hand one week. (adam)
 
 ## Added by sprint 2026-11-23
@@ -86,12 +86,18 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] [planned 2026-11-30] Ketamine guide title/description for "ketamine infusion" (about position 6, no clicks), neutral wording only. (auto)
 - [ ] [planned 2026-11-30] Psilocybin state-by-state guide title/description: about position 10 with no clicks. (auto)
 - [ ] /guides/australians-legal-guide-to-psychedelic-retreats-2026/ still gets no clicks at about position 8, two weeks after its 10 Nov metadata change. If it still has none by mid-December, add a direct two-sentence answer at the top of the body and an FAQ. (pr)
-- [ ] /tools/legality-map/ shows at about position 16 with no clicks, and its metadata lives in page code. Fold it into the "index-page metadata in a content file" item so `auto` can edit it. (pr — code)
+- [ ] [planned 2026-12-07] /tools/legality-map/ shows at about position 16 with no clicks, and its metadata lives in page code. Fold it into the "index-page metadata in a content file" item so `auto` can edit it. (pr — code)
 - [ ] Demand-gap sources are blocked by the cloud environment's network (suggestqueries.google.com and the competitor sites return proxy 403). Adam needs to add those hosts to the routine environment's allowed hosts, or STEP 3B stays empty. (adam)
 
 
 ## Added by sprint 2026-11-30
-- [ ] Psilocybin hub intro names only the Netherlands and Jamaica; add Oregon so it matches the new legal box. (pr)
+- [ ] [planned 2026-12-07, with G-20261207-1] Psilocybin hub intro names only the Netherlands and Jamaica; add Oregon so it matches the new legal box. (pr)
 - [ ] Remove the answered TODO-ADAM about a printable version in the vetting checklist guide once Adam has seen /tools/vetting-checklist/. (pr)
-- [ ] Link the printable checklist from the homepage newsletter band and the /newsletter/ page as the concrete thing people get. (pr)
+- [ ] [planned 2026-12-07] Link the printable checklist from the homepage newsletter band and the /newsletter/ page as the concrete thing people get. (pr)
 - [ ] The same `legalNote` treatment for /retreats/breathwork/ is not needed, but San Pedro has no sourced legal box yet; check whether any San Pedro listings exist before planning one. (pr)
+
+## Added by report 2026-11-30
+- [ ] /contact/ ranks about position 5 for "mushrooms retreat", which the psilocybin hub should own. Once the hub's 28 Nov legal box and title have had 3-4 weeks, check whether the hub has taken the query; if not, strengthen the hub's intro for it. (pr)
+- [ ] The cost calculator ranks about position 6 for "how much does a private mental health retreat cost in australia?". That intent is broader than psychedelic retreats; if targeted, keep it to neutral cost information with no mental-health benefit framing (rules 1, 11). (pr)
+- [ ] Demand-gap sources were blocked again on 2026-11-30 (autocomplete and all four competitor sitemaps: fetch failed). Still needs the hosts added to the routine environment (see the 2026-11-23 item). (adam)
+- [ ] Guides index and hubs: once G-20261207-2 ships, review `/retreats/` and `/destinations/` metadata too (both get views but no operator clicks). (auto)
