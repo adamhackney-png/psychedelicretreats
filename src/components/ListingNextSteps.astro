@@ -1,0 +1,93 @@
+---
+/**
+ * "Next steps" block under a listing's body: its destination page, its category directory and guide,
+ * and 2-3 related listings (same destination and category first). Computed at build time from the
+ * collections, so listings need no extra frontmatter. Plain text links only: the operator link in the
+ * sidebar stays the page's main action.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORY_META } from '../lib/site';
+
+interface Props {
+  listing: CollectionEntry<'listings'>;
+}
+
+/** The main guide for each listing category (only linked if the guide exists and is not a draft). */
+const CATEGORY_GUIDE: Record<string, string> = {
+  psilocybin: 'psilocybin-retreats-where-legal-how-they-work',
+  ayahuasca: 'ayahuasca-retreats-peru-vs-costa-rica-vs-netherlands',
+  breathwork: 'breathwork-retreats-in-australia',
+  ketamine: 'ketamine-therapy-in-australia',
+  'psychedelic-assisted-therapy': 'psychedelic-assisted-therapy-in-australia',
+  integration: 'what-is-psychedelic-integration',
+};
+
+const { listing } = Astro.props;
+const d = listing.data;
+const primary = d.categories[0];
+const categoryMeta = CATEGORY_META[primary];
+
+const destination = await getEntry('destinations', d.destinationSlug);
+const guideSlug = CATEGORY_GUIDE[primary];
+const guide = guideSlug ? await getEntry('guides', guideSlug) : undefined;
+const categoryGuide = guide && !guide.data.draft ? guide : undefined;
+
+// Related listings: same destination and primary category first, then same category elsewhere,
+// then same destination. Neutral-mode (clinic) listings get no related-listing links: they carry
+// no promotional framing, so the block only points them to the directory and guide.
+let related: CollectionEntry<'listings'>[] = [];
+if (d.mode === 'standard') {
+  const others = (await getCollection('listings')).filter((l) => l.id !== listing.id && l.data.mode === 'standard');
+  const score = (l: CollectionEntry<'listings'>) =>
+    (l.data.destinationSlug === d.destinationSlug ? 2 : 0) + (l.data.categories.includes(primary) ? 3 : 0);
+  related = others
+    .filter((l) => score(l) >= 3 || (score(l) === 2 && l.data.categories.some((c) => d.categories.includes(c))))
+    .sort((a, b) => score(b) - score(a) || b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf() || a.id.localeCompare(b.id))
+    .slice(0, 3);
+}
+
+const links = [
+  destination && {
+    href: `/destinations/${destination.id}/`,
+    label: destination.id === 'australia' ? 'Australia: what is legal and how access works' : `${destination.data.name}: legal status, costs and travel from Australia`,
+  },
+  categoryMeta && { href: categoryMeta.path, label: `All ${categoryMeta.label.toLowerCase()} in the directory` },
+  categoryGuide && { href: `/guides/${categoryGuide.id}/`, label: categoryGuide.data.title },
+  d.mode === 'standard' && { href: '/guides/retreat-vetting-checklist-12-questions/', label: '12 questions to ask any operator before you book' },
+].filter(Boolean) as { href: string; label: string }[];
+---
+
+{(links.length > 0 || related.length > 0) && (
+  <section class="mt-10 rounded-lg border border-line bg-white p-5" aria-labelledby="next-steps-heading">
+    <h2 id="next-steps-heading" class="text-xl font-medium">Next steps</h2>
+    {links.length > 0 && (
+      <ul class="mt-3 space-y-2 text-sm">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="text-forest-600 underline" data-nextstep="link">{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {related.length > 0 && (
+      <>
+        <h3 class="mt-5 text-sm font-semibold uppercase tracking-wide text-charcoal-soft">Compare with</h3>
+        <ul class="mt-2 grid gap-3 sm:grid-cols-3">
+          {related.map((l) => (
+            <li>
+              <a
+                href={`/listing/${l.id}/`}
+                class="block h-full rounded-md border border-line p-3 text-sm transition hover:bg-cream"
+                data-nextstep="listing"
+              >
+                <span class="font-medium text-forest-900">{l.data.name}</span>
+                <span class="mt-0.5 block text-charcoal-soft">{l.data.region ? `${l.data.region}, ${l.data.country}` : l.data.country}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+)}
