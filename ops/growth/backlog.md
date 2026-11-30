@@ -101,3 +101,11 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] The cost calculator ranks about position 6 for "how much does a private mental health retreat cost in australia?". That intent is broader than psychedelic retreats; if targeted, keep it to neutral cost information with no mental-health benefit framing (rules 1, 11). (pr)
 - [ ] Demand-gap sources were blocked again on 2026-11-30 (autocomplete and all four competitor sitemaps: fetch failed). Still needs the hosts added to the routine environment (see the 2026-11-23 item). (adam)
 - [ ] Guides index and hubs: once G-20261207-2 ships, review `/retreats/` and `/destinations/` metadata too (both get views but no operator clicks). (auto)
+
+## Added by sprint 2026-12-07
+- [ ] Adam: add `pages` to the metadata-edit regex in classify_routine_changes.py so `src/content/pages/` edits can auto-publish (see done/2026-12-07.md). (adam)
+- [ ] Count `data-nextstep` link clicks on listing pages in the weekly report (GA4 event or link-click report) to judge the next-step block. (pr — analytics)
+- [ ] Listings for retired or relocated operators (Atman Jamaica, Inspired Breath now in England) still show in "Compare with" blocks; once Adam decides retire/keep, exclude retired ones. (pr)
+- [ ] Netherlands guide follow-ups: confirm the truffle sale age limit and the List II text from wetten.overheid.nl; add Smartraveller's Netherlands advice once its site responds. (pr)
+- [ ] Travel insurance and psychedelic retreats guide (still in the new-guides item): check what major Australian insurers' PDSs say about drug-related exclusions, quoting the PDS wording. (pr)
+
