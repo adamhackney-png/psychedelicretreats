@@ -6,6 +6,8 @@ export interface CategoryCopy {
   seoDescription?: string;
   /** Optional sourced legal-status note shown under the hero, with its sources. Must state host-jurisdiction legality only. */
   legalNote?: { paragraphs: string[]; sources: { title: string; url: string }[] };
+  /** Optional guide links shown under the intro (e.g. a destination-specific guide). */
+  guideLinks?: { href: string; label: string }[];
 }
 
 export const CATEGORY_COPY: Record<string, CategoryCopy> = {
@@ -14,9 +16,10 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
     seoDescription:
       "Psilocybin retreats for Australians in the Netherlands, Jamaica and Oregon, where they're legal. Not legal in Australia. Compare screening and safety.",
     intro:
-      'Psilocybin retreats operate legally in a small number of jurisdictions, most notably the Netherlands (via legally-sold psilocybin-containing truffles) and Jamaica (where psilocybin mushrooms are not scheduled). We list only operators publicly stating they operate within their host jurisdiction\'s law — verify current legal status before booking, and see our legal status pages for each destination.',
+      'Psilocybin retreats operate legally in a small number of jurisdictions: the Netherlands (via legally-sold psilocybin-containing truffles), Jamaica (where psilocybin mushrooms are not scheduled) and Oregon, USA (at state-licensed service centres only). We list only operators publicly stating they operate within their host jurisdiction\'s law — verify current legal status before booking, and see our legal status pages for each destination.',
     // TODO-ADAM: the Netherlands lines rest on DutchNews reporting plus operator explainers; the Dutch Opium Act text
     // (wetten.overheid.nl) blocked automated fetches. Check against the Act or a government.nl page before merge if you can.
+    guideLinks: [{ href: '/guides/what-happens-at-a-netherlands-truffle-retreat/', label: 'What happens at a Netherlands truffle retreat' }],
     legalNote: {
       paragraphs: [
         'Where these retreats operate lawfully: every psilocybin retreat in this directory is in the Netherlands, Jamaica or Oregon (USA), and each rests on a different legal basis.',
