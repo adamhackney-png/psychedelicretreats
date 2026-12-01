@@ -3,6 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import NewsletterSignup from '../../../components/NewsletterSignup.astro';
 import legalityData from '../../../data/legality-map.json';
+import { getPageMeta } from '../../../lib/page-meta';
+const pageMeta = await getPageMeta('legality-map');
 
 const CATEGORY_COLOR: Record<string, string> = {
   psilocybin: '#2340e8',
@@ -11,8 +13,8 @@ const CATEGORY_COLOR: Record<string, string> = {
 ---
 
 <BaseLayout
-  title="Legality Map — Psilocybin & Ayahuasca Retreats by Country"
-  description="An informational map of legal status for psilocybin and ayahuasca retreats by country. Not legal advice — verify before travel."
+  title={pageMeta.title}
+  description={pageMeta.description}
 >
   <Breadcrumbs items={[{ name: 'Tools', path: '/tools/retreat-match/' }, { name: 'Legality Map', path: '/tools/legality-map/' }]} />
 

@@ -7,6 +7,8 @@ import ListingCard from '../../components/ListingCard.astro';
 import FindOperator from '../../components/FindOperator.astro';
 import { RETREAT_CATEGORIES, CATEGORY_META, isRetreatCategory } from '../../lib/site';
 import { itemListJsonLd } from '../../lib/seo';
+import { getPageMeta } from '../../lib/page-meta';
+const pageMeta = await getPageMeta('retreats');
 
 const allListings = await getCollection(
   'listings',
@@ -20,8 +22,8 @@ const jsonLd = itemListJsonLd(featured.map((l) => ({ name: l.data.name, path: `/
 ---
 
 <BaseLayout
-  title="Retreats — Legal Psychedelic & Breathwork Retreat Directory"
-  description="Browse legal psychedelic retreats abroad, breathwork retreats, and other legally-offered retreat categories, vetted with sourced facts."
+  title={pageMeta.title}
+  description={pageMeta.description}
   jsonLd={jsonLd}
 >
   <Breadcrumbs items={[{ name: 'Retreats', path: '/retreats/' }]} />

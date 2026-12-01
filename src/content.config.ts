@@ -111,4 +111,14 @@ const authors = defineCollection({
   }),
 });
 
-export const collections = { listings, guides, news, destinations, authors };
+// SEO title/description for index and tool pages whose layout lives in code (/guides/, /tools/legality-map/ ...).
+// Kept as content so the growth sprint can edit them as `auto` metadata changes. File name = page key.
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string().max(200),
+  }),
+});
+
+export const collections = { listings, guides, news, destinations, authors, pages };

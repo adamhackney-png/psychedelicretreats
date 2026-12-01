@@ -258,3 +258,14 @@ Use JSX comments for TODO-ADAM notes in the body (never in `costTableAUD[].notes
 1. `npm run check` — must show 0 errors (this validates every frontmatter field against the zod schema in `src/content.config.ts`).
 2. `npm run build && npm run check:links` — confirms the build succeeds and nothing links to a slug that doesn't exist.
 3. If you referenced a new listing slug from a guide's `relatedListings`, or a new destination slug from a listing, double check the slug spelling matches exactly (it's a plain string match, not validated by the schema beyond "is a string").
+
+---
+
+## Page metadata for index and tool pages
+
+**Path:** `src/content/pages/<key>.md`. The SEO `title` and `description` (≤200 chars; aim for ≤60/≤155)
+of pages whose layout lives in code: `guides` (/guides/), `retreats` (/retreats/), `destinations`
+(/destinations/), `legality-map` (/tools/legality-map/), `cost-calculator` (/tools/cost-calculator/).
+The page reads them with `getPageMeta('<key>')` (`src/lib/page-meta.ts`); the build fails if a file is
+missing. Change only those two frontmatter keys and leave the body comment as it is. The site suffix
+" | Psychedelic Retreats" is added to the title automatically.

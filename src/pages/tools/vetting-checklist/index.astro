@@ -1,28 +1,12 @@
 ---
-import { getEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import NewsletterSignup from '../../../components/NewsletterSignup.astro';
+import { getChecklistSections, CHECKLIST_GUIDE_PATH as GUIDE_PATH } from '../../../lib/vetting-checklist';
 
 // Printable version of the Retreat Vetting Checklist guide. The questions are read from the guide's own
-// body at build time (its "## Section" headings and "N. **Question**" lines), so this page can't drift from the guide.
-const GUIDE_PATH = '/guides/retreat-vetting-checklist-12-questions/';
-const guide = await getEntry('guides', 'retreat-vetting-checklist-12-questions');
-if (!guide) throw new Error('Vetting checklist guide not found');
-
-type Section = { heading: string; questions: { n: number; text: string }[] };
-const sections: Section[] = [];
-for (const line of (guide.body ?? '').split('\n')) {
-  const h = line.match(/^##\s+(.+)$/);
-  if (h) {
-    sections.push({ heading: h[1].trim(), questions: [] });
-    continue;
-  }
-  const q = line.match(/^(\d+)\.\s+\*\*(.+?)\*\*/);
-  if (q && sections.length) sections[sections.length - 1].questions.push({ n: Number(q[1]), text: q[2].trim() });
-}
-const withQuestions = sections.filter((s) => s.questions.length > 0);
-const total = withQuestions.reduce((sum, s) => sum + s.questions.length, 0);
-if (total < 12) throw new Error(`Printable checklist found only ${total} questions in the guide body`);
+// body at build time (see src/lib/vetting-checklist.ts), so this page can't drift from the guide.
+const { sections: withQuestions, total } = await getChecklistSections();
 ---
 
 <BaseLayout
@@ -66,6 +50,15 @@ if (total < 12) throw new Error(`Printable checklist found only ${total} questio
       only services that are legal where they operate, and Australians travel at their own responsibility. If you're
       struggling right now, Lifeline is available 24/7 on 13 11 14.
     </p>
+
+    <div class="no-print mt-10">
+      <NewsletterSignup
+        compact
+        source="checklist"
+        heading="Get this checklist by email"
+        body="Join the newsletter for a copy of this checklist, plus an email when retreat laws change."
+      />
+    </div>
   </section>
 </BaseLayout>
 

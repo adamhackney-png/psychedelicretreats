@@ -2,6 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { DESTINATION_COST_PROFILES, PRICE_BAND_RANGES_AUD, INSURANCE_RANGE_AUD } from '../../../data/cost-calculator-data';
+import { getPageMeta } from '../../../lib/page-meta';
+const pageMeta = await getPageMeta('cost-calculator');
 
 const calculatorData = {
   destinations: DESTINATION_COST_PROFILES,
@@ -11,8 +13,8 @@ const calculatorData = {
 ---
 
 <BaseLayout
-  title="Retreat Cost Calculator (AUD)"
-  description="Estimate the total cost of a psychedelic retreat from Australia — program price, flights, insurance, and buffer nights, in AUD."
+  title={pageMeta.title}
+  description={pageMeta.description}
 >
   <Breadcrumbs items={[{ name: 'Tools', path: '/tools/retreat-match/' }, { name: 'Cost Calculator', path: '/tools/cost-calculator/' }]} />
 

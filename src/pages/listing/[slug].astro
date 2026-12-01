@@ -9,6 +9,7 @@ import EnquiryForm from '../../components/EnquiryForm.astro';
 import CrisisSupportNote from '../../components/CrisisSupportNote.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import FieldArt from '../../components/FieldArt.astro';
+import ListingNextSteps from '../../components/ListingNextSteps.astro';
 import { CATEGORY_FIELD } from '../../lib/pattern';
 import { PRICE_BANDS, CATEGORY_META } from '../../lib/site';
 import { articleJsonLd } from '../../lib/seo';
@@ -80,6 +81,8 @@ const jsonLd = articleJsonLd({
             <VettingChecklist vetting={d.vetting} />
           </div>
         </div>
+
+        <ListingNextSteps listing={listing} />
 
         <div class="mt-8 rounded-lg border border-line bg-cream-dark/40 p-5">
           <h3 class="text-sm font-semibold uppercase tracking-wide text-charcoal-soft">Map</h3>

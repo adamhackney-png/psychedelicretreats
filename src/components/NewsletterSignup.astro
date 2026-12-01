@@ -1,5 +1,6 @@
 ---
 import Pattern from './Pattern.astro';
+import { getChecklistSections, CHECKLIST_PRINT_PATH } from '../lib/vetting-checklist';
 
 interface Props {
   heading?: string;
@@ -12,6 +13,8 @@ interface Props {
   source?: string;
   /** One plain, factual line saying what subscribers get. Keep it free of efficacy or hype wording. */
   offer?: string;
+  /** Show the first few checklist questions and a link to the printable checklist (the thing people get). */
+  preview?: boolean;
 }
 
 const {
@@ -23,7 +26,10 @@ const {
   headingLevel = 'h3',
   source = 'other',
   offer = 'What you get: an occasional email when retreat laws change or we add listings and guides, and the checklist straight away.',
+  preview = false,
 } = Astro.props;
+const checklist = preview ? await getChecklistSections() : undefined;
+const previewQuestions = checklist ? checklist.sections.flatMap((s) => s.questions).slice(0, 3) : [];
 const accountId = import.meta.env.PUBLIC_MAILERLITE_ACCOUNT_ID || '2740054';
 const Heading = headingLevel;
 const inputId = `newsletter-email-${source}`;
@@ -35,6 +41,18 @@ const inputId = `newsletter-email-${source}`;
     <Heading class:list={['font-serif text-white', compact ? 'text-[1.625rem] leading-tight' : 'text-[2.25rem] leading-none sm:text-[3.5rem]']}>{heading}</Heading>
     <p class:list={['text-white', compact ? 'text-[0.95rem]' : 'text-[1.1rem]']}>{body}</p>
     {offer && <p class:list={['font-bold text-white', compact ? 'text-[0.95rem]' : 'text-base']}>{offer}</p>}
+    {checklist && (
+      <div class="border border-white/60 p-4 text-white" data-checklist-preview>
+        <p class="text-sm font-bold uppercase tracking-wide">A look at the checklist</p>
+        <ol class="mt-2 space-y-1 text-[0.95rem]">
+          {previewQuestions.map((q) => <li>{q.n}. {q.text}</li>)}
+        </ol>
+        <p class="mt-2 text-sm">
+          …and {checklist.total - previewQuestions.length} more.{' '}
+          <a href={CHECKLIST_PRINT_PATH} class="text-white underline">See the full printable checklist</a>
+        </p>
+      </div>
+    )}
 
     <!-- Posts to MailerLite's form endpoint; the script below submits it in-page (CORS is open) and falls back to a normal POST without JS. -->
     <form
