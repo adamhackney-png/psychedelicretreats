@@ -9,6 +9,8 @@ import EnquiryForm from '../../components/EnquiryForm.astro';
 import CrisisSupportNote from '../../components/CrisisSupportNote.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import FieldArt from '../../components/FieldArt.astro';
+import PhotoField from '../../components/PhotoField.astro';
+import { listingImages } from '../../lib/images';
 import ListingNextSteps from '../../components/ListingNextSteps.astro';
 import { CATEGORY_FIELD } from '../../lib/pattern';
 import { PRICE_BANDS, CATEGORY_META } from '../../lib/site';
@@ -30,6 +32,7 @@ const breadcrumbItems = isRetreat
   ? [{ name: 'Retreats', path: '/retreats/' }, { name: categoryLabel, path: primaryCategory!.path }, { name: d.name, path: `/listing/${listing.id}/` }]
   : [{ name: categoryLabel, path: primaryCategory?.path ?? '/retreats/' }, { name: d.name, path: `/listing/${listing.id}/` }];
 const location = d.region ? `${d.region}, ${d.country}` : d.country;
+const images = listingImages(d.images, d.name);
 const sources = d.sourceUrls.map((url, i) => ({ title: `Source ${i + 1}`, url }));
 
 const jsonLd = articleJsonLd({
@@ -54,14 +57,37 @@ const jsonLd = articleJsonLd({
 
         {d.mode === 'neutral' ? (
           d.images.length > 0 && (
-            <div class="mt-6 h-16 w-16 rounded-lg bg-contain bg-center bg-no-repeat" style={`background-image:url(${d.images[0]})`} role="img" aria-label={`${d.name} logo`}></div>
+            <div class="mt-6 h-16 w-16 rounded-lg bg-contain bg-center bg-no-repeat" style={`background-image:url(${images[0].src})`} role="img" aria-label={`${d.name} logo`}></div>
           )
         ) : d.images.length > 0 ? (
-          <div class="mt-6 grid grid-cols-2 gap-3">
-            {d.images.map((img) => (
-              <div class="aspect-[4/3] rounded-lg bg-cover bg-center" style={`background-image:url(${img})`}></div>
-            ))}
-          </div>
+          <figure class="mt-6">
+            <PhotoField
+              src={images[0].src}
+              alt={images[0].alt}
+              seed={listing.id}
+              color={CATEGORY_FIELD[d.categories[0]]}
+              corner="br"
+              loading="eager"
+              class="aspect-[16/9] w-full"
+            />
+            {images.length > 1 && (
+              <div class="mt-3 grid grid-cols-2 gap-3">
+                {images.slice(1).map((img, i) => (
+                  <PhotoField
+                    src={img.src}
+                    alt={img.alt}
+                    seed={`${listing.id}-${i + 1}`}
+                    variant="scatter"
+                    corner={i % 2 === 0 ? 'tr' : 'bl'}
+                    patternW={50}
+                    patternH={66}
+                    class="aspect-[4/3] w-full"
+                  />
+                ))}
+              </div>
+            )}
+            {d.photoCredit && <figcaption class="mt-2 text-sm text-charcoal-soft">{d.photoCredit}</figcaption>}
+          </figure>
         ) : (
           <FieldArt seed={listing.id} color={CATEGORY_FIELD[d.categories[0]]} corner="tr" class="mt-6 aspect-[16/9] w-full" />
         )}

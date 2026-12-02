@@ -36,7 +36,11 @@ const listings = defineCollection({
       pricingDisclosed: vettingStatus,
     }),
     sourceUrls: z.array(z.url()).min(1),
-    images: z.array(z.string()).default([]),
+    // A path, or { src, alt }. images[0] is the main listing photo (card + top of page);
+    // the rest form the gallery. Only add photos we have permission for — see PHOTOS.md.
+    images: z.array(z.union([z.string(), z.object({ src: z.string(), alt: z.string() })])).default([]),
+    // Shown under the gallery, e.g. "Photos courtesy of Alalaho, used with permission."
+    photoCredit: z.string().optional(),
     summary: z.string().max(200),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date(),

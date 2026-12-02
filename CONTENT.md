@@ -65,7 +65,8 @@ as JSX comments, or omit the field entirely until it's verified.
 | `featuredTier` | `"featured"` \| `"premium"` | no | Only set once the operator is actually paying for that tier (see `/for-operators/`). |
 | `vetting` | object, all required | yes | Six fields, each `"stated"` or `"unverified"`: `legalJurisdiction`, `medicalScreening`, `facilitatorExperience`, `emergencyProtocol`, `independentReviews`, `pricingDisclosed`. Mark `"stated"` only if the operator's own public materials clearly say so — otherwise `"unverified"`. When in doubt, `"unverified"`. |
 | `sourceUrls` | array of URL, min 1 | yes | Direct links to the specific pages you sourced facts from, not just the homepage. |
-| `images` | array of string | no | Defaults `[]`. Leave empty unless you have rights to use the image — the template shows a placeholder gradient (or, for neutral mode, a small logo) when empty. |
+| `images` | array of string or `{ src, alt }` | no | Defaults `[]`. Leave empty unless you have permission to use the photos. Follow **PHOTOS.md** for which photo goes first, gallery choices, file prep and the permissions log. Empty shows the colour-block placeholder (neutral mode: a small logo at most). |
+| `photoCredit` | string | no | Optional credit shown under the gallery. Leave it out unless the operator asks to be credited. |
 | `summary` | string, ≤200 chars | yes | One or two factual sentences — this is the meta description and card summary. |
 | `publishedAt` | date | yes | `YYYY-MM-DD`. |
 | `updatedAt` | date | yes | `YYYY-MM-DD`. Bump this whenever you edit the listing. |

@@ -1,0 +1,148 @@
+---
+/**
+ * A photo with the site's Albers-style pattern laid over one corner, so operator
+ * photos still read as part of the PRA look (see PHOTOS.md).
+ *
+ * variant="block" (main listing photo, cards): a flat category-colour square sits
+ * in the corner and the pattern runs out of it onto the photo. Shapes inside the
+ * block use the field's own ink; the ones that spill onto the photo switch to
+ * white, so the cluster stays readable on any image.
+ *
+ * variant="scatter" (gallery photos): no colour block, just a small white cluster
+ * in the corner, so a grid of photos doesn't turn into a grid of blocks.
+ */
+import Pattern from './Pattern.astro';
+import { FIELDS, fieldFor, type FieldColor } from '../lib/pattern';
+
+interface Props {
+  src: string;
+  alt: string;
+  seed: string;
+  color?: FieldColor;
+  variant?: 'block' | 'scatter';
+  corner?: 'br' | 'tr' | 'bl' | 'tl';
+  /** Block size as % of the frame's width / height. Pick values that make it square for the frame's aspect. */
+  blockW?: number;
+  blockH?: number;
+  /** Area the pattern can spread over, as % of the frame's width / height. */
+  patternW?: number;
+  patternH?: number;
+  /** Higher = tighter cluster. */
+  reach?: number;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  seed,
+  color = fieldFor(seed),
+  variant = 'block',
+  corner = 'br',
+  blockW = 22,
+  blockH = 39,
+  patternW = 55,
+  patternH = 80,
+  reach,
+  width,
+  height,
+  loading = 'lazy',
+  class: className,
+} = Astro.props;
+
+const field = FIELDS[color];
+const right = corner.endsWith('r');
+const bottom = corner.startsWith('b');
+const anchor: [number, number] = [right ? 1 : 0, bottom ? 1 : 0];
+
+// The block's edges in the pattern box's own coordinates (0–100), so the two
+// pattern layers can be clipped to "inside the block" and "everything else".
+const fx = Math.min(100, (blockW / patternW) * 100);
+const fy = Math.min(100, (blockH / patternH) * 100);
+const x0 = right ? 100 - fx : 0;
+const x1 = right ? 100 : fx;
+const y0 = bottom ? 100 - fy : 0;
+const y1 = bottom ? 100 : fy;
+const inside = `polygon(${x0}% ${y0}%, ${x1}% ${y0}%, ${x1}% ${y1}%, ${x0}% ${y1}%)`;
+// Box minus the corner rectangle: walk the box outline and notch in at the block.
+const ix = right ? x0 : x1; // inner x edge of the block
+const iy = bottom ? y0 : y1; // inner y edge of the block
+const cx = right ? 100 : 0; // box edge the block touches (x)
+const cy = bottom ? 100 : 0; // box edge the block touches (y)
+const ox = right ? 0 : 100;
+const oy = bottom ? 0 : 100;
+const outside = `polygon(${ox}% ${oy}%, ${cx}% ${oy}%, ${cx}% ${iy}%, ${ix}% ${iy}%, ${ix}% ${cy}%, ${ox}% ${cy}%)`;
+
+const box = [
+  `width:${patternW}%`,
+  `height:${patternH}%`,
+  right ? 'right:0' : 'left:0',
+  bottom ? 'bottom:0' : 'top:0',
+].join(';');
+const blockStyle = [
+  `width:${blockW}%`,
+  `height:${blockH}%`,
+  right ? 'right:0' : 'left:0',
+  bottom ? 'bottom:0' : 'top:0',
+  `background:${field.bg}`,
+].join(';');
+---
+
+<span class:list={['photo-field', className]}>
+  <img src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" />
+  {variant === 'block' ? (
+    <span class="photo-field-overlay" aria-hidden="true">
+      <span class="photo-field-block" style={blockStyle}></span>
+      <span class="photo-field-layer" style={`${box};clip-path:${inside}`}>
+        <Pattern seed={seed} ink={field.ink} anchor={anchor} reach={reach ?? 1.5} class="photo-field-pattern" />
+      </span>
+      <span class="photo-field-layer is-on-photo" style={`${box};clip-path:${outside}`}>
+        <Pattern seed={seed} ink="w" anchor={anchor} reach={reach ?? 1.5} class="photo-field-pattern" />
+      </span>
+    </span>
+  ) : (
+    <span class="photo-field-overlay" aria-hidden="true">
+      <span class="photo-field-layer is-on-photo" style={box}>
+        <Pattern seed={seed} ink="w" anchor={anchor} reach={reach ?? 1.7} class="photo-field-pattern" />
+      </span>
+    </span>
+  )}
+</span>
+
+<style>
+  .photo-field {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--color-cream-dark);
+  }
+  .photo-field img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-field-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .photo-field-block,
+  .photo-field-layer {
+    position: absolute;
+    display: block;
+  }
+  .photo-field-layer :global(.photo-field-pattern) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* A faint shadow keeps white outlines legible on pale parts of a photo. */
+  .is-on-photo {
+    filter: drop-shadow(0 0 1.5px rgb(13 13 13 / 0.35));
+  }
+</style>
