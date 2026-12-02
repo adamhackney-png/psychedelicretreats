@@ -1,4 +1,5 @@
 ---
+import { listingImages } from '../../lib/images';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -87,6 +88,7 @@ const listings = (await getCollection('listings')).filter((l) => l.data.destinat
             durationDays={listing.data.durationDays}
             featuredTier={listing.data.featuredTier}
             claimed={listing.data.claimed}
+            image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
           />
         ))}
       </div>

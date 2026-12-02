@@ -1,4 +1,5 @@
 ---
+import { listingImages } from '../lib/images';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
@@ -83,6 +84,7 @@ const latestNews = (await getCollection('news'))
           durationDays={listing.data.durationDays}
           featuredTier={listing.data.featuredTier}
           claimed={listing.data.claimed}
+          image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
         />
       ))}
     </div>
