@@ -109,3 +109,12 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Netherlands guide follow-ups: confirm the truffle sale age limit and the List II text from wetten.overheid.nl; add Smartraveller's Netherlands advice once its site responds. (pr)
 - [ ] Travel insurance and psychedelic retreats guide (still in the new-guides item): check what major Australian insurers' PDSs say about drug-related exclusions, quoting the PDS wording. (pr)
 
+
+## Added from PAA research 2026-12-02 (see ops/growth/paa-research-2026-12-02.md)
+- [ ] New guide: "What happens at an ayahuasca retreat" for Australians: typical day, number and length of ceremonies, preparation and the diet before/after (MAOI and medication interactions, linking the safety guide), who should not go. Biggest uncovered PAA cluster (8 questions, 3 seeds); feeds /retreats/ayahuasca/ (top search-click page, ~position 34). Rule 4 legality statement; no efficacy, outcome or "what it feels like" benefit framing. (pr)
+- [ ] FAQ additions in searchers' exact wording: safety guide "Who should not do psychedelic therapy?" + "Who should avoid ayahuasca?" (6 seeds); PAT guide "Who qualifies for psychedelic-assisted therapy in Australia?" + "Who can prescribe psilocybin in Australia?" (5 seeds); legal guide "Can I get ayahuasca in Australia?" + "Is DMT illegal in Australia?" (4 seeds); integration guide "What does a psychedelic integration coach do?". Sourced answers, existing facts only. (auto)
+- [ ] Netherlands truffle guide (G-20261207-1, before merge): FAQ entries "Can I bring truffles home from Amsterdam?" and "Are truffles still legal in Amsterdam?". (pr)
+- [ ] New page: Psychedelic clinical trials in Australia — neutral list of registered trials (ANZCTR / ClinicalTrials.gov): institution, substance, status, how to enquire, "as of" date; refresh quarterly. Describe trials, never outcomes (rules 1–2). (pr)
+- [ ] Decide: "How much does psychedelic therapy cost in Australia?" (4 seeds). Rule 5 bars pricing on clinic content; option is one sourced FAQ line on the PAT guide citing publicly reported ranges with no clinic named, or leave it. (adam)
+- [ ] Lower priority: guide to psychedelic-assisted therapy training in Australia (practitioner audience, possible links from training bodies). (pr)
+- [ ] Travel insurance guide (in the new-guides item): PAA for "psychedelic retreat travel insurance" returned only stroke/pre-existing-condition questions, so demand looks weak; rank it below the items above. (note)
