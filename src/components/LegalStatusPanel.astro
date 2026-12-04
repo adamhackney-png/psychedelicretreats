@@ -1,4 +1,5 @@
 ---
+import { sourceLabel } from '../lib/source-label';
 import SourcesList from './SourcesList.astro';
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { summary, details, sourceUrls } = Astro.props;
-const sources = sourceUrls.map((url, i) => ({ title: `Source ${i + 1}`, url }));
+const sources = sourceUrls.map((url) => ({ title: sourceLabel(url), url }));
 ---
 
 <section class="rounded-xl border border-forest-300 bg-forest-50 p-6">
