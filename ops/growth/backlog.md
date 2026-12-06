@@ -27,7 +27,7 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Re-enable the retreat-match quiz as a lead magnet once traffic justifies it.
 
 ## Partnerships, links and revenue
-- [ ] "Listed on Psychedelic Retreats Australia" badge + snippet operators can embed (backlink). (pr)
+- [ ] [planned 2026-12-14] "Listed on Psychedelic Retreats Australia" badge + snippet operators can embed (backlink). (pr)
 - [ ] [planned 2026-11-30] Claim-your-listing emails to the 10 listings with the most operator clicks. (draft — Adam sends from info@) — 2 drafts in done/2026-11-16.md; contacts found 2026-11-10: Elevated Mind = contact@elevatedmindretreats.com; Integrate Therapy = contact form only, https://integratetc.com.au/contact/.
 - [x] Research affiliate/referral programs for platforms our listings book through (e.g. BookRetreats, Retreat Guru) and for operators directly; list terms and sign-up links for Adam. (adam) — done 2026-11-10, see ops/growth/affiliate-research.md.
 - [ ] [planned 2026-11-02] Find 10 relevant resource/links pages (harm-reduction orgs, integration directories, Australian psychedelic research groups) that could reasonably link to the vetting checklist or legal guide; draft polite suggestions. (draft)
@@ -118,3 +118,13 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Decide: "How much does psychedelic therapy cost in Australia?" (4 seeds). Rule 5 bars pricing on clinic content; option is one sourced FAQ line on the PAT guide citing publicly reported ranges with no clinic named, or leave it. (adam)
 - [ ] Lower priority: guide to psychedelic-assisted therapy training in Australia (practitioner audience, possible links from training bodies). (pr)
 - [ ] Travel insurance guide (in the new-guides item): PAA for "psychedelic retreat travel insurance" returned only stroke/pre-existing-condition questions, so demand looks weak; rank it below the items above. (note)
+
+## Added by report 2026-12-07
+- [ ] [planned 2026-12-14] Newsletter signup with the checklist preview on /guides/ and the retreat directories (/retreats/, category hubs), which have none. (pr)
+- [ ] [planned 2026-12-14] Listing summaries (meta descriptions) for branded queries near page one with no clicks: Essence Institute, Alalaho, Etnikas. (auto)
+- [ ] [planned 2026-12-14] Definium LSD news post: title/description cut to 60/155 (position about 8, no clicks). (auto)
+- [ ] [planned 2026-12-14] Adam: review TODO-ADAMs and set `draft: false` on the three merged draft guides (Netherlands truffle, ayahuasca retreat, clinical trials). (adam)
+- [ ] Destination pages take their title from code and their description from `legalStatus.summary`, so `auto` can't target queries like "is ayahuasca legal in costa rica" (Costa Rica page about position 17). Add optional `title`/`description` to the destinations schema and the classifier's allowed keys already cover them; then write Costa Rica's. (pr — code)
+- [ ] Listing pages use the operator name alone as the title; consider "<Name> — <type> retreat, <country>" built in code so branded searches see what the page is. (pr — code)
+- [ ] Demand-gap sources blocked a third week running (2026-12-07: autocomplete and all four competitor sitemaps "fetch failed"). Same fix as the 2026-11-23 item. (adam)
+
