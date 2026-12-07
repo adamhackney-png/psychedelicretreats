@@ -7,6 +7,7 @@ import FieldBand from '../../../components/FieldBand.astro';
 import { CATEGORY_FIELD } from '../../../lib/pattern';
 import ListingCard from '../../../components/ListingCard.astro';
 import FindOperator from '../../../components/FindOperator.astro';
+import NewsletterSignup from '../../../components/NewsletterSignup.astro';
 import FilterBar from '../../../components/FilterBar.astro';
 import FAQComponent from '../../../components/FAQ.astro';
 import SourcesList from '../../../components/SourcesList.astro';
@@ -139,4 +140,9 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
       </div>
     </section>
   )}
+
+  <!-- Secondary to the operator links above: kept at the end of the page and compact. -->
+  <section class="mx-auto max-w-3xl px-4 pb-20 sm:px-6 lg:px-8">
+    <NewsletterSignup compact source="hub" preview />
+  </section>
 </BaseLayout>
