@@ -128,3 +128,8 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Listing pages use the operator name alone as the title; consider "<Name> — <type> retreat, <country>" built in code so branded searches see what the page is. (pr — code)
 - [ ] Demand-gap sources blocked a third week running (2026-12-07: autocomplete and all four competitor sitemaps "fetch failed"). Same fix as the 2026-11-23 item. (adam)
 
+
+## Added by sprint 2026-12-14
+- [ ] Once the badge (G-20261214-4) is merged, add one line about it to the claim-your-listing drafts, and offer it to the operators already sending clicks. (draft)
+- [ ] Destination pages could also show the newsletter signup (they have none; /destinations/ gets views with no operator clicks). Judge after the hub placement has 3-4 weeks. (pr)
+- [ ] The Essence Institute listing still omits a region because of venue conflicts, but its dates are all at Samaya (Werkhoven, near Utrecht). If the operator's FAQ now agrees, Adam could lift the 2026-11-15 "region omitted" decision. (adam)
