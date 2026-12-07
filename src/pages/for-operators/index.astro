@@ -23,6 +23,11 @@ const tiers = [
     features: ['Everything in Featured', '"Premium Partner" badge', 'Top placement in category & home page rotation', 'Inclusion in relevant guides where editorially appropriate'],
   },
 ];
+
+// "Listed on" badge: a self-hosted SVG operators can embed, linking to their own listing page.
+const siteUrl = (Astro.site?.href ?? 'https://psychedelicretreats.com.au/').replace(/\/$/, '');
+const badgePath = '/badge/listed-on-pra.svg';
+const badgeSnippet = `<a href="${siteUrl}/listing/YOUR-LISTING/"><img src="${siteUrl}${badgePath}" alt="Listed on Psychedelic Retreats Australia" width="220" height="64"></a>`;
 ---
 
 <BaseLayout
@@ -63,6 +68,28 @@ const tiers = [
     <p class="mt-6 text-xs text-charcoal-soft">
       Featured/Premium Partner tier placement never changes vetting checklist ratings or factual accuracy — see our{' '}
       <a href="/editorial-policy/" class="underline">editorial policy</a>.
+    </p>
+  </section>
+
+  <section id="badge" class="mx-auto max-w-2xl px-4 pb-16 sm:px-6 lg:px-8" aria-labelledby="badge-heading">
+    <h2 id="badge-heading" class="text-2xl font-medium">"Listed on" badge for your website</h2>
+    <p class="mt-2 text-sm text-charcoal-soft">
+      If your retreat or service has a listing here, you can show this badge on your own site. It links visitors to
+      your listing page, where they can see the information we have catalogued about you.
+    </p>
+    <div class="mt-5">
+      <img src={badgePath} alt="Listed on Psychedelic Retreats Australia" width="220" height="64" />
+    </div>
+    <p class="mt-5 text-sm text-charcoal-soft">
+      Copy this HTML into your site and replace <code>YOUR-LISTING</code> with the last part of your listing's web
+      address (for example, <code>/listing/your-retreat-name/</code>).
+    </p>
+    <pre class="mt-3 overflow-x-auto whitespace-pre-wrap break-all border border-line bg-white p-4 text-xs"><code>{badgeSnippet}</code></pre>
+    <p class="mt-3 text-xs text-charcoal-soft">
+      The badge only says you have a listing on this site. It is not an endorsement, certification or recommendation,
+      and it doesn't mean we have independently verified your claims: listings record what operators publicly state.
+      Please don't alter the badge or describe it in other terms. It's free and doesn't affect your listing or its
+      vetting checklist.
     </p>
   </section>
 
