@@ -6,6 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CategoryTile from '../../components/CategoryTile.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import FindOperator from '../../components/FindOperator.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { RETREAT_CATEGORIES, CATEGORY_META, isRetreatCategory } from '../../lib/site';
 import { itemListJsonLd } from '../../lib/seo';
 import { getPageMeta } from '../../lib/page-meta';
@@ -15,11 +16,16 @@ const allListings = await getCollection(
   'listings',
   (entry) => entry.data.mode === 'standard' && entry.data.categories.some(isRetreatCategory),
 );
-const featured = allListings
-  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-  .slice(0, 9);
+const listings = allListings.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const featured = listings.slice(0, 6);
 
-const jsonLd = itemListJsonLd(featured.map((l) => ({ name: l.data.name, path: `/listing/${l.id}/` })));
+// Only offer filter options that have at least one listing behind them.
+const filterCategories = RETREAT_CATEGORIES.filter((cat) =>
+  listings.some((l) => l.data.categories.includes(cat.slug)),
+).map((cat) => ({ ...cat, count: listings.filter((l) => l.data.categories.includes(cat.slug)).length }));
+const countries = [...new Set(listings.map((l) => l.data.country))].sort((a, b) => a.localeCompare(b));
+
+const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/listing/${l.id}/` })));
 ---
 
 <BaseLayout
@@ -32,15 +38,15 @@ const jsonLd = itemListJsonLd(featured.map((l) => ({ name: l.data.name, path: `/
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
     <h1 class="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">Retreats directory</h1>
     <p class="mt-3 max-w-2xl text-charcoal-soft">
-      Every retreat here operates legally in its host jurisdiction. We catalogue what operators publicly state
-      about legality, screening, and safety — see each listing's vetting checklist before you book, and always
-      verify independently.
+      We only list retreats whose operators state that they run legally in the host country. We catalogue what
+      operators publicly say about legality, screening, and safety, and we haven't independently verified it — see
+      each listing's vetting checklist before you book, and always check for yourself.
     </p>
   </section>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
     <FindOperator
-      listings={featured.slice(0, 6).map((l) => ({ slug: l.id, name: l.data.name, country: l.data.country }))}
+      listings={featured.map((l) => ({ slug: l.id, name: l.data.name, country: l.data.country }))}
       listingsAnchor="listings"
     />
   </section>
@@ -53,26 +59,113 @@ const jsonLd = itemListJsonLd(featured.map((l) => ({ name: l.data.name, path: `/
     </div>
   </section>
 
-  <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-    <h2 class="text-2xl font-medium">All retreat listings</h2>
+  <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-12 sm:px-6 lg:px-10">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <h2 class="text-2xl font-medium">All retreat listings</h2>
+      <p class="text-sm text-charcoal-soft" aria-live="polite">
+        Showing <span data-listing-count>{listings.length}</span> of {listings.length}
+      </p>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center gap-2" data-listing-filters hidden>
+      <span class="sr-only" id="category-filter-label">Filter by type</span>
+      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="category-filter-label">
+        <button type="button" data-category="all" aria-pressed="true" class="filter-chip">All</button>
+        {filterCategories.map((cat) => (
+          <button type="button" data-category={cat.slug} aria-pressed="false" class="filter-chip">
+            {cat.label.replace(/ Retreats$/, '').replace(' Plant Medicines', '')} <span class="opacity-60">({cat.count})</span>
+          </button>
+        ))}
+      </div>
+      <label class="ml-auto flex items-center gap-2 text-sm text-charcoal-soft">
+        Country
+        <select data-country class="rounded-md border border-line bg-white px-3 py-2 text-sm text-charcoal">
+          <option value="all">All countries</option>
+          {countries.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </label>
+    </div>
+
     <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {featured.map((listing, i) => (
-        <ListingCard
-          index={i}
-          slug={listing.id}
-          name={listing.data.name}
-          mode={listing.data.mode}
-          categoryLabel={CATEGORY_META[listing.data.categories[0]]?.label ?? listing.data.categories[0]}
-          country={listing.data.country}
-          destinationSlug={listing.data.destinationSlug}
-          region={listing.data.region}
-          priceBandAUD={listing.data.priceBandAUD}
-          durationDays={listing.data.durationDays}
-          featuredTier={listing.data.featuredTier}
-          claimed={listing.data.claimed}
-          image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
-        />
+      {listings.map((listing, i) => (
+        <div class="contents" data-listing data-categories={listing.data.categories.join(' ')} data-country={listing.data.country}>
+          <ListingCard
+            index={i}
+            slug={listing.id}
+            name={listing.data.name}
+            mode={listing.data.mode}
+            categoryLabel={CATEGORY_META[listing.data.categories[0]]?.label ?? listing.data.categories[0]}
+            country={listing.data.country}
+            destinationSlug={listing.data.destinationSlug}
+            region={listing.data.region}
+            priceBandAUD={listing.data.priceBandAUD}
+            durationDays={listing.data.durationDays}
+            featuredTier={listing.data.featuredTier}
+            claimed={listing.data.claimed}
+            image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
+          />
+        </div>
       ))}
     </div>
+    <p class="mt-8 text-charcoal-soft" data-listing-empty hidden>
+      No listings match those filters yet. <button type="button" data-listing-reset class="text-forest-600 underline">Clear filters</button>
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+    <NewsletterSignup source="retreats-index" preview />
   </section>
 </BaseLayout>
+
+<style>
+  .filter-chip {
+    border: 1px solid var(--color-line, #ddd);
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.875rem;
+    background: white;
+    cursor: pointer;
+  }
+  .filter-chip[aria-pressed='true'] {
+    background: var(--color-forest-700, #24452f);
+    border-color: var(--color-forest-700, #24452f);
+    color: white;
+  }
+</style>
+
+<script>
+  // Progressive enhancement: without JS every listing shows and the filter bar stays hidden.
+  const bar = document.querySelector<HTMLElement>('[data-listing-filters]');
+  if (bar) {
+    bar.hidden = false;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-listing]')];
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-category]')];
+    const countrySelect = bar.querySelector<HTMLSelectElement>('[data-country]')!;
+    const countEl = document.querySelector('[data-listing-count]')!;
+    const emptyEl = document.querySelector<HTMLElement>('[data-listing-empty]')!;
+    let category = 'all';
+
+    const apply = () => {
+      const country = countrySelect.value;
+      let shown = 0;
+      for (const card of cards) {
+        const matches =
+          (category === 'all' || card.dataset.categories!.split(' ').includes(category)) &&
+          (country === 'all' || card.dataset.country === country);
+        card.style.display = matches ? '' : 'none';
+        if (matches) shown++;
+      }
+      countEl.textContent = String(shown);
+      emptyEl.hidden = shown > 0;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.category === category)));
+    };
+
+    chips.forEach((chip) => chip.addEventListener('click', () => { category = chip.dataset.category!; apply(); }));
+    countrySelect.addEventListener('change', apply);
+    document.querySelector('[data-listing-reset]')?.addEventListener('click', () => {
+      category = 'all';
+      countrySelect.value = 'all';
+      apply();
+    });
+  }
+</script>

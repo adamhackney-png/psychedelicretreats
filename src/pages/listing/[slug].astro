@@ -1,4 +1,5 @@
 ---
+import { sourceLabel } from '../../lib/source-label';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -33,7 +34,7 @@ const breadcrumbItems = isRetreat
   : [{ name: categoryLabel, path: primaryCategory?.path ?? '/retreats/' }, { name: d.name, path: `/listing/${listing.id}/` }];
 const location = d.region ? `${d.region}, ${d.country}` : d.country;
 const images = listingImages(d.images, d.name);
-const sources = d.sourceUrls.map((url, i) => ({ title: `Source ${i + 1}`, url }));
+const sources = d.sourceUrls.map((url) => ({ title: sourceLabel(url), url }));
 
 const jsonLd = articleJsonLd({
   headline: d.name,

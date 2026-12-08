@@ -47,11 +47,10 @@ export const CATEGORY_COPY: Record<string, CategoryCopy> = {
     ],
   },
   ayahuasca: {
-    seoTitle: 'Ayahuasca Retreats for Australians: Peru & the Law',
-    seoDescription:
-      'Ayahuasca retreats Australians travel to in Peru, where ceremony is legally protected. Not legal in Australia. Compare operators on screening and safety.',
+    // Title, description and intro restored to the pre-17 Nov wording (Dec 2026): the hub fell from ~37 to ~55
+    // for Australian ayahuasca queries after they changed. Leave them alone until that test is judged.
     intro:
-      'Ayahuasca retreats are most commonly offered in Peru, where its traditional and ceremonial use has long-standing legal protection. Safety practices, facilitator training and screening vary widely between centres, so this is one of the most important categories to vet carefully.',
+      'Ayahuasca retreats are most commonly offered in Peru, where its traditional and ceremonial use has long-standing legal protection, and in other jurisdictions with varying frameworks. Safety practices, facilitator training, and screening vary widely between centres — this is one of the most important categories to vet carefully.',
     legalNote: {
       paragraphs: [
         'Where these retreats operate lawfully: every ayahuasca retreat in this directory is in Peru. Peru entered a reservation to the 1971 UN Convention on Psychotropic Substances excluding ayahuasca, and in 2008 declared traditional ayahuasca knowledge and ceremony part of its national cultural heritage. That protects the tradition, not any one business: Peru has no licensing system for retreat centres, so safety depends on the operator.',
