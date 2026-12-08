@@ -10,7 +10,8 @@ export interface SeoProps {
 }
 
 export function pageTitle(title: string) {
-  return title === SITE.name ? title : `${title} | ${SITE.shortName}`;
+  // Don't add the suffix when the title already names the site (e.g. the homepage).
+  return title.includes(SITE.shortName) ? title : `${title} | ${SITE.shortName}`;
 }
 
 export function canonicalUrl(path: string) {
