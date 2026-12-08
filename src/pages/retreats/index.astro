@@ -6,6 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CategoryTile from '../../components/CategoryTile.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import FindOperator from '../../components/FindOperator.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { RETREAT_CATEGORIES, CATEGORY_META, isRetreatCategory } from '../../lib/site';
 import { itemListJsonLd } from '../../lib/seo';
 import { getPageMeta } from '../../lib/page-meta';
@@ -58,7 +59,7 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
     </div>
   </section>
 
-  <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+  <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-12 sm:px-6 lg:px-10">
     <div class="flex flex-wrap items-baseline justify-between gap-3">
       <h2 class="text-2xl font-medium">All retreat listings</h2>
       <p class="text-sm text-charcoal-soft" aria-live="polite">
@@ -109,6 +110,10 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
     <p class="mt-8 text-charcoal-soft" data-listing-empty hidden>
       No listings match those filters yet. <button type="button" data-listing-reset class="text-forest-600 underline">Clear filters</button>
     </p>
+  </section>
+
+  <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+    <NewsletterSignup source="retreats-index" preview />
   </section>
 </BaseLayout>
 

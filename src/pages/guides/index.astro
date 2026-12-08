@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { itemListJsonLd } from '../../lib/seo';
 import { getPageMeta } from '../../lib/page-meta';
 const pageMeta = await getPageMeta('guides');
@@ -26,7 +27,7 @@ const jsonLd = itemListJsonLd(guides.filter((g) => !g.data.draft).map((g) => ({ 
     </p>
   </section>
 
-  <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+  <section class="mx-auto max-w-[1360px] px-4 pb-12 sm:px-6 lg:px-10">
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {guides.map((guide) => (
         <a href={`/guides/${guide.id}/`} class="relative rounded-lg border border-line bg-white p-5 shadow-sm transition hover:shadow-md">
@@ -41,5 +42,9 @@ const jsonLd = itemListJsonLd(guides.filter((g) => !g.data.draft).map((g) => ({ 
         </a>
       ))}
     </div>
+  </section>
+
+  <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+    <NewsletterSignup source="guides-index" preview />
   </section>
 </BaseLayout>
