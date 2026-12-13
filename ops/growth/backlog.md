@@ -27,8 +27,8 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Re-enable the retreat-match quiz as a lead magnet once traffic justifies it.
 
 ## Partnerships, links and revenue
-- [ ] [planned 2026-12-14] "Listed on Psychedelic Retreats Australia" badge + snippet operators can embed (backlink). (pr)
-- [ ] [planned 2026-11-30] Claim-your-listing emails to the 10 listings with the most operator clicks. (draft — Adam sends from info@) — 2 drafts in done/2026-11-16.md; contacts found 2026-11-10: Elevated Mind = contact@elevatedmindretreats.com; Integrate Therapy = contact form only, https://integratetc.com.au/contact/.
+- [x] [planned 2026-12-14] "Listed on Psychedelic Retreats Australia" badge + snippet operators can embed (backlink). (pr)
+- [ ] [planned 2026-12-21] Claim-your-listing emails to the 10 listings with the most operator clicks. (draft — Adam sends from info@) — 2 drafts in done/2026-11-16.md; contacts found 2026-11-10: Elevated Mind = contact@elevatedmindretreats.com; Integrate Therapy = contact form only, https://integratetc.com.au/contact/.
 - [x] Research affiliate/referral programs for platforms our listings book through (e.g. BookRetreats, Retreat Guru) and for operators directly; list terms and sign-up links for Adam. (adam) — done 2026-11-10, see ops/growth/affiliate-research.md.
 - [ ] [planned 2026-11-02] Find 10 relevant resource/links pages (harm-reduction orgs, integration directories, Australian psychedelic research groups) that could reasonably link to the vetting checklist or legal guide; draft polite suggestions. (draft)
 - [ ] Operator referral report: once operator clicks exist, a monthly per-operator click summary to use in partnership pitches. (auto, via the weekly report)
@@ -97,7 +97,7 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] The same `legalNote` treatment for /retreats/breathwork/ is not needed, but San Pedro has no sourced legal box yet; check whether any San Pedro listings exist before planning one. (pr)
 
 ## Added by report 2026-11-30
-- [ ] /contact/ ranks about position 5 for "mushrooms retreat", which the psilocybin hub should own. Once the hub's 28 Nov legal box and title have had 3-4 weeks, check whether the hub has taken the query; if not, strengthen the hub's intro for it. (pr)
+- [ ] [planned 2026-12-21] /contact/ ranks about position 5 for "mushrooms retreat", which the psilocybin hub should own. Once the hub's 28 Nov legal box and title have had 3-4 weeks, check whether the hub has taken the query; if not, strengthen the hub's intro for it. (pr)
 - [ ] The cost calculator ranks about position 6 for "how much does a private mental health retreat cost in australia?". That intent is broader than psychedelic retreats; if targeted, keep it to neutral cost information with no mental-health benefit framing (rules 1, 11). (pr)
 - [ ] Demand-gap sources were blocked again on 2026-11-30 (autocomplete and all four competitor sitemaps: fetch failed). Still needs the hosts added to the routine environment (see the 2026-11-23 item). (adam)
 - [ ] Guides index and hubs: once G-20261207-2 ships, review `/retreats/` and `/destinations/` metadata too (both get views but no operator clicks). (auto)
@@ -120,16 +120,23 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Travel insurance guide (in the new-guides item): PAA for "psychedelic retreat travel insurance" returned only stroke/pre-existing-condition questions, so demand looks weak; rank it below the items above. (note)
 
 ## Added by report 2026-12-07
-- [ ] [planned 2026-12-14] Newsletter signup with the checklist preview on /guides/ and the retreat directories (/retreats/, category hubs), which have none. (pr)
-- [ ] [planned 2026-12-14] Listing summaries (meta descriptions) for branded queries near page one with no clicks: Essence Institute, Alalaho, Etnikas. (auto)
-- [ ] [planned 2026-12-14] Definium LSD news post: title/description cut to 60/155 (position about 8, no clicks). (auto)
-- [ ] [planned 2026-12-14] Adam: review TODO-ADAMs and set `draft: false` on the three merged draft guides (Netherlands truffle, ayahuasca retreat, clinical trials). (adam)
+- [x] [planned 2026-12-14] Newsletter signup with the checklist preview on /guides/ and the retreat directories (/retreats/, category hubs), which have none. (pr)
+- [x] [planned 2026-12-14] Listing summaries (meta descriptions) for branded queries near page one with no clicks: Essence Institute, Alalaho, Etnikas. (auto)
+- [x] [planned 2026-12-14] Definium LSD news post: title/description cut to 60/155 (position about 8, no clicks). (auto)
+- [x] [planned 2026-12-14] Adam: review TODO-ADAMs and set `draft: false` on the three merged draft guides (Netherlands truffle, ayahuasca retreat, clinical trials). (adam)
 - [ ] Destination pages take their title from code and their description from `legalStatus.summary`, so `auto` can't target queries like "is ayahuasca legal in costa rica" (Costa Rica page about position 17). Add optional `title`/`description` to the destinations schema and the classifier's allowed keys already cover them; then write Costa Rica's. (pr — code)
 - [ ] Listing pages use the operator name alone as the title; consider "<Name> — <type> retreat, <country>" built in code so branded searches see what the page is. (pr — code)
 - [ ] Demand-gap sources blocked a third week running (2026-12-07: autocomplete and all four competitor sitemaps "fetch failed"). Same fix as the 2026-11-23 item. (adam)
 
 
 ## Added by sprint 2026-12-14
-- [ ] Once the badge (G-20261214-4) is merged, add one line about it to the claim-your-listing drafts, and offer it to the operators already sending clicks. (draft)
+- [ ] [planned 2026-12-21] Once the badge (G-20261214-4) is merged, add one line about it to the claim-your-listing drafts, and offer it to the operators already sending clicks. (draft)
 - [ ] Destination pages could also show the newsletter signup (they have none; /destinations/ gets views with no operator clicks). Judge after the hub placement has 3-4 weeks. (pr)
 - [ ] The Essence Institute listing still omits a region because of venue conflicts, but its dates are all at Samaya (Werkhoven, near Utrecht). If the operator's FAQ now agrees, Adam could lift the 2026-11-15 "region omitted" decision. (adam)
+
+## Added by report 2026-12-14
+- [ ] [planned 2026-12-21] Ketamine guide FAQ on access questions near the top of results ("department of veteran affairs ketamine", "ketamine pain clinic"), sourced to DVA/TGA/PBS only, no outcomes (rules 1, 2, 5, 11). (pr)
+- [ ] The three December guides went live on 8 Dec with five TODO-ADAM comments still in their source (Netherlands truffle x2, ayahuasca retreat x2, clinical trials x1). Remove the ones Adam has answered, keep the rest. (pr)
+- [ ] Listing titles: Essence Institute and Alalaho still show around positions 8-12 for their own names with no clicks; if the 8 Dec summaries don't move CTR in 3-4 weeks, do the "<Name> — <type> retreat, <country>" title idea from 2026-12-07. (pr — code)
+- [ ] Demand-gap sources blocked a fourth week running (2026-12-14: autocomplete and all four competitor sitemaps "fetch failed", proxy 403). Same fix as the 2026-11-23 item. (adam)
+
