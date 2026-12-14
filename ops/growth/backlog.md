@@ -130,13 +130,18 @@ substances, legality stated for international content). Paid ads are not an opti
 
 
 ## Added by sprint 2026-12-14
-- [ ] [planned 2026-12-21] Once the badge (G-20261214-4) is merged, add one line about it to the claim-your-listing drafts, and offer it to the operators already sending clicks. (draft)
+- [x] [planned 2026-12-21] Once the badge (G-20261214-4) is merged, add one line about it to the claim-your-listing drafts, and offer it to the operators already sending clicks. (draft)
 - [ ] Destination pages could also show the newsletter signup (they have none; /destinations/ gets views with no operator clicks). Judge after the hub placement has 3-4 weeks. (pr)
 - [ ] The Essence Institute listing still omits a region because of venue conflicts, but its dates are all at Samaya (Werkhoven, near Utrecht). If the operator's FAQ now agrees, Adam could lift the 2026-11-15 "region omitted" decision. (adam)
 
 ## Added by report 2026-12-14
-- [ ] [planned 2026-12-21] Ketamine guide FAQ on access questions near the top of results ("department of veteran affairs ketamine", "ketamine pain clinic"), sourced to DVA/TGA/PBS only, no outcomes (rules 1, 2, 5, 11). (pr)
+- [x] [planned 2026-12-21] Ketamine guide FAQ on access questions near the top of results ("department of veteran affairs ketamine", "ketamine pain clinic"), sourced to DVA/TGA/PBS only, no outcomes (rules 1, 2, 5, 11). (pr)
 - [ ] The three December guides went live on 8 Dec with five TODO-ADAM comments still in their source (Netherlands truffle x2, ayahuasca retreat x2, clinical trials x1). Remove the ones Adam has answered, keep the rest. (pr)
 - [ ] Listing titles: Essence Institute and Alalaho still show around positions 8-12 for their own names with no clicks; if the 8 Dec summaries don't move CTR in 3-4 weeks, do the "<Name> — <type> retreat, <country>" title idea from 2026-12-07. (pr — code)
 - [ ] Demand-gap sources blocked a fourth week running (2026-12-14: autocomplete and all four competitor sitemaps "fetch failed", proxy 403). Same fix as the 2026-11-23 item. (adam)
 
+## Added by sprint 2026-12-21
+- [ ] The X Breath listing says "Byron Bay region", but the operator's home page (loaded again on 15 Dec) describes a Sydney-based practitioner with a Paddington clinic. Maintenance check of region and current offerings. (auto — listing edit)
+- [ ] Wild Heart Psychotherapy listing was researched from search summaries only (Aug TODO-ADAM); the site now loads. Maintenance pass: practitioner name, services, registration body. (auto — listing edit, unless it adds a TODO)
+- [ ] Guides in the `legal` cluster on mental-health topics (e.g. ketamine) don't get the Lifeline note from the template; consider a frontmatter flag (e.g. `crisisNote: true`) instead of inline lines. (pr — code)
+- [ ] "ketamine pain clinic" ranks near page one, but the guide covers only mental-health access. A short, sourced line on how ketamine is used in hospital pain services (from a public hospital or ANZCA/FPM page, no clinic names) could serve it. (pr)
