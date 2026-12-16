@@ -1,0 +1,88 @@
+---
+name: "Ripple Journeywork"
+categories: ["psilocybin"]
+mode: "standard"
+destinationSlug: "oregon"
+country: "United States"
+region: "Eugene, Oregon"
+languages: ["English"]
+website: "https://ripplejourneywork.com/"
+enquiryEnabled: false
+claimed: false
+vetting:
+  legalJurisdiction: "stated"
+  medicalScreening: "stated"
+  facilitatorExperience: "stated"
+  emergencyProtocol: "unverified"
+  independentReviews: "unverified"
+  pricingDisclosed: "stated"
+sourceUrls:
+  - "https://ripplejourneywork.com/"
+  - "https://ripplejourneywork.com/faq-1"
+  - "https://ripplejourneywork.com/facilitation-team-1"
+  - "https://ripplejourneywork.com/the-journey-process"
+  - "https://ripplejourneywork.com/our-setting"
+  - "https://ripplejourneywork.com/about-us-1"
+  - "https://ripplejourneywork.com/oregon-psilocybin-travel"
+  - "https://ripplejourneywork.com/community-access-fund"
+  - "https://psilocybin.oregon.gov/search-approved-licenses"
+  - "https://psilocybin.oregon.gov/license-directory"
+  - "https://www.oregon.gov/oha/ph/preventionwellness/pages/psilocybin-access-psilocybin-services.aspx"
+images: []
+summary: "A licensed psilocybin service centre in a historic Eugene, Oregon, home, offering private facilitated day sessions at a published all-inclusive price of US$2,200."
+publishedAt: 2026-12-16
+updatedAt: 2026-12-16
+---
+
+import AudPrice from '../../components/AudPrice.astro';
+import PriceFootnote from '../../components/PriceFootnote.astro';
+
+Ripple Journeywork is a psilocybin service centre at 1973 Garden Avenue in Eugene, Oregon, operating within the state-regulated Oregon Psilocybin Services framework. Its site publishes Oregon service-centre licence SC-1f1811bc, and the Oregon Health Authority's licence search returns that number as a service-centre licence first approved in September 2025 and valid to September 2027 (as reviewed on 16 December 2026). The centre is in a century-old house that the operator says is on Eugene's historic register, with four private session rooms across two floors, one of them with its own bathroom.
+
+This is a day-session model rather than a residential retreat, and no overnight accommodation is offered at the centre. The process starts with a free consultation, after which clients are matched with one of the centre's licensed facilitators, who the operator says work independently. Two preparation meetings come before the session, and the operator says these can be done remotely. The administration session usually lasts around six hours and takes place on site, followed by one integration session with the facilitator. Clients can also take part with a partner, a friend or a small group. From January 2027 the operator plans free monthly online integration circles for past clients.
+
+For visitors from outside Oregon, the operator suggests allowing four to seven days, arriving at least a day before the session and leaving a day afterwards for rest. Driving is not permitted straight after a session, so transport to and from lodging must be arranged in advance. The operator lists a partner Airbnb host offering discounts and transport, as well as nearby hotels.
+
+The operator states that before any administration session, prospective clients go through screening and preparation that includes a review of health history, medications and safety considerations. Under Oregon's program, participants must be 21 or over and complete a preparation session at least 24 hours beforehand; no prescription, referral or Oregon residency is required. All five facilitators on the team page also appear as licensed facilitators in the Oregon Health Authority's opt-in licensee directory.
+
+Published pricing at the time of review was USD $2,200 (approx. <AudPrice usd={2200} />) for an all-inclusive private session, covering two preparation sessions, the session day in a private room, psilocybin product up to 50 mg and one integration session. The operator says there are no separate room or product fees. Pricing for shared or group sessions is not published. The operator also runs a community access fund offering sliding-scale rates and partial or full scholarships, assessed by application.
+
+This service operates in Oregon, USA, where psilocybin services are legal for adults 21+ at licensed service centres under a state-regulated program. Psilocybin remains a prohibited substance in Australia outside the authorised clinical pathway. Australians travel at their own responsibility; this is not medical advice.
+
+<PriceFootnote />
+
+{/*
+  TODO-ADAM: (1) Licence: SC-1f1811bc is published in the site footer (homepage) next to the
+  address. Checked against the official OHA licence search via the public API it calls
+  (psilocybin.oregon.gov/api/public/ApprovedLicenses/GetLicense/Service%20Center/SC-1f1811bc,
+  fetched 16 Dec 2026): licenceNumber SC-1f1811bc, activeDate 09/09/2025, renewedDate
+  09/28/2026, expirationDate 09/10/2027, canOperate false (in the site's code that flag only
+  triggers a "renewal under review" notice, so false is the normal state). The API returns no
+  entity name, so the name match rests on the operator publishing the number and on "Ripple
+  Journeywork" appearing as a Service Center in the opt-in directory. Worth a click-through on
+  the search page before merge.
+  (2) Facilitators: all five named on the team page appear as Facilitator licensees in the OPS
+  opt-in directory (no licence numbers shown there). Not named in the listing. Team bios
+  include a former nurse (the founder), an MS in psychology and a QMHA title; none checked
+  against a register and none repeated.
+  (3) priceBandAUD omitted: US$2,200 is about A$3,144 at the fallback rate (1.4293) and drops
+  under A$3,000 at any rate below about 1.364, so it straddles "under3k"/"3k-6k". Set
+  "3k-6k" if you are comfortable with the fallback rate.
+  (4) The nav link "Pricing & Access" (/pricing-%26-access) returns 404; the $2,200 price is
+  sourced to the FAQ and the team page instead. durationDays and groupSizeMax omitted (day
+  sessions; no group size or group pricing published).
+  (5) emergencyProtocol "unverified": the FAQ only says service centres operate under state
+  requirements for emergency preparedness; no centre-specific procedure. independentReviews
+  "unverified": the homepage embeds a review widget (5.0, 23 reviews) with a Google logo and
+  Google profile images but no text naming the platform. Upgrade to "stated" under the satya
+  precedent if you read the widget as a platform citation.
+  (6) Facilitators set up as independent practitioners with their own websites
+  (fullcirclepsilocybin.com, psilocybinhealing.com, willowsatnarayan.com, ripple.care). Those
+  sites were not reviewed; check none offers at-home or out-of-state services under the
+  Ripple name. One facilitator (Willow Sat Narayan) also appears on Gather (Salem)'s team.
+  (7) Excluded per rules 1/2: homepage review excerpts and all testimonials; "Healing requires
+  a safe foundation" and other healing framing; the journey-process line about a "window of
+  neuroplasticity"; facilitator bios listing who they support (recovery, depression, trauma,
+  grief, illness); the Oregon Leaf "As Featured In" mention; the North Star Ethics Pledge
+  (not verified). The FAQ's drug-testing answer was also left out.
+*/}
