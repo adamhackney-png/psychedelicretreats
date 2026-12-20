@@ -1,0 +1,102 @@
+---
+name: "Gather Psilocybin Services"
+categories: ["psilocybin"]
+mode: "standard"
+destinationSlug: "oregon"
+country: "United States"
+region: "Salem, Oregon"
+languages: ["English"]
+website: "https://www.gatherpsilocybinservices.com/"
+enquiryEnabled: false
+claimed: false
+vetting:
+  legalJurisdiction: "stated"
+  medicalScreening: "stated"
+  facilitatorExperience: "stated"
+  emergencyProtocol: "unverified"
+  independentReviews: "unverified"
+  pricingDisclosed: "stated"
+sourceUrls:
+  - "https://www.gatherpsilocybinservices.com/"
+  - "https://www.gatherpsilocybinservices.com/services"
+  - "https://www.gatherpsilocybinservices.com/the-space"
+  - "https://www.gatherpsilocybinservices.com/why-choose-gather"
+  - "https://www.gatherpsilocybinservices.com/facilitators"
+  - "https://www.gatherpsilocybinservices.com/contact"
+  - "https://psilocybin.oregon.gov/license-directory"
+  - "https://www.oregon.gov/oha/ph/preventionwellness/pages/psilocybin-access-psilocybin-services.aspx"
+images: []
+summary: "A psilocybin service centre in Salem, Oregon, with five themed session rooms and a roster of independent facilitators who each set their own prices under the state program."
+publishedAt: 2026-12-20
+updatedAt: 2026-12-20
+---
+
+import AudPrice from '../../components/AudPrice.astro';
+import PriceFootnote from '../../components/PriceFootnote.astro';
+
+Gather Psilocybin Services, which also calls itself Gather Salem, describes itself as a community psilocybin facilitation and integration centre at 780 Commercial St SE, Suite 200, in Salem, Oregon. It operates within the state-regulated Oregon Psilocybin Services framework, and "Gather Psilocybin Services" appears as a service-centre licensee in the Oregon Health Authority's opt-in licensee directory (as reviewed on 20 December 2026). The site does not publish a licence number. The operator describes the business as woman-owned and woman-operated, and says the centre is open by appointment only, seven days a week.
+
+This is a day-session model rather than a residential retreat, and no accommodation is offered at the centre. The operator says hotels are within walking distance. Clients choose from a roster of facilitators whose bios, including their areas of focus, are on the site. The facilitators page lists 22 people, and 21 of them appear under the same or a closely matching name as facilitator licensees in the same directory. The process starts with a free discovery call and a detailed intake form, then an individual preparation meeting covering expectations, a safety plan, a transportation plan and consent for touch. Group sessions add a group preparation meeting. The dosing session takes place at the centre and lasts between two and six hours depending on the dose, followed by an integration meeting with the facilitator soon afterwards and a follow-up, in person or by Zoom, usually one to two weeks later. The centre also runs ongoing group integration meetings on Zoom and in person. Clients may not drive or ride a bicycle after a session.
+
+The centre has five session rooms, each themed on an element (fire, water, earth, air and metal), with day beds, weighted blankets, noise-cancelling headphones and eye masks. The operator states that the intake form covers mental and physical health, and that medications, health history and mental health history are reviewed to decide whether psilocybin is a fit. Its FAQ lists psychiatric and physical conditions, including pregnancy, that may rule a client out. The operator also says a doctor and a psychologist on its team act as resources for facilitators on clients' physical and psychological needs. Under Oregon's program, participants must be 21 or over and complete a preparation session with a licensed facilitator first; no prescription, referral or Oregon residency is required.
+
+Each facilitator sets their own price. Published individual-session pricing at the time of review ranged from USD $695 for a low-dose session to $2,395 for higher doses (approx. <AudPrice usd={695} usdHigh={2395} />), which the operator says covers between 6 and 12 hours of facilitator time across preparation, paperwork, dosing and integration. Psilocybin is charged separately at $6 per milligram. Group sessions start at $895 (approx. <AudPrice usd={895} />), and low-dose sessions and low-dose group events start at $250. The operator says it works with facilitators to offer sliding-scale pricing of up to 50% off the total cost for clients who qualify.
+
+This service operates in Oregon, USA, where psilocybin services are legal for adults 21+ at licensed service centres under a state-regulated program. Psilocybin remains a prohibited substance in Australia outside the authorised clinical pathway. Australians travel at their own responsibility; this is not medical advice.
+
+<PriceFootnote />
+
+{/*
+  TODO-ADAM: (1) Licence: the site calls itself a "Service Center" working in "the legal
+  Oregon model" and cites OHA rules, but publishes NO licence number on any page reviewed
+  (footer, services, contact, facilitators, event pages; raw HTML searched for "SC-").
+  "Gather Psilocybin Services" is listed as a Service Center in the OPS licensee directory
+  (psilocybin.oregon.gov/license-directory, rendered page and its public JSON
+  api/public/ApprovedLicenses/GetConsentingLicenses, checked 20 Dec 2026), with this website.
+  That directory says it "is not used for license verification". The OHA status API
+  (GetLicense/Service%20Center/<id>) only looks up by licence ID, so it could not be queried.
+  Licence status is NOT verified. Check it before merge. legalJurisdiction "stated" follows
+  the rose-waters/space-clinic precedent (operator's own words plus directory presence);
+  "unverified" is the stricter call since the site never says "licensed service center" in
+  so many words. The directory contact email for the centre is a "dowkllc" address, which may
+  point to the licensed entity's name (not checked with the Oregon SOS registry).
+  (2) Facilitators: 22 on the facilitators page. 21 match Facilitator licensees in the opt-in
+  directory (variants: "Jen" = Jennifer Snyder, "Nitai Aleksiewicz", "Ciara
+  Cuddihy-Hernandez", "Rose Engeln" (bio URL says engein)). "Sammy Kahuk" has no match except
+  a "Sadallah Kahuk"; not confirmed as the same person. No facilitator is named in the
+  listing. Bios carry clinical titles (PsyD, Ph.D., LCSW in WA and OR, MSW) that were not
+  checked against any register and are not repeated. The "doctor with 10+ years experience in
+  primary care" and "psychologist with 50+ years" are named on the site (two of the
+  facilitators, one a centre co-director); the listing says only that the operator describes
+  them as a doctor and a psychologist. Drop that sentence if you prefer nothing unverified
+  about named people's credentials.
+  (3) Prices: the FAQ gives US$695-2,395 for individual sessions, groups from $895, low-dose
+  sessions and low-dose group events (5 mg) from $250, and psilocybin at $6/mg on top. The
+  same FAQ says the scope of practice is "a minimum of 10 hours" with a facilitator, which
+  conflicts with the 6-12 hours quoted for individual sessions; the listing uses 6-12 as
+  stated in the pricing answer. priceBandAUD omitted: $695 is about A$993 and $2,395 about
+  A$3,423 at the 1.4293 fallback rate, before product, so the range spans "under3k" and
+  "3k-6k". durationDays and groupSizeMax omitted (day sessions; no group size published).
+  Past event pages show group events at $150-650, not used.
+  (4) emergencyProtocol "unverified": the only safety wording is the "safety plan" in
+  preparation and the doctor/psychologist resource line; no centre emergency procedure.
+  independentReviews "unverified": testimonials pages are first-party only, with no platform
+  named or linked.
+  (5) Also left out: the "Facilitator Group Experiential" for newly licensed or trainee
+  facilitators ($975 plus dose; dates "1/10 and 1/31" with no year), past event listings
+  (August women's group, Heroine's Journey, low-dose watercolour, "Sonic Soul" low-dose
+  ceremony on death), the low-dose introduction with a named doctor, comparative claims
+  ("most affordable room rates", hotels "more reasonable than Portland"), dose and strain
+  discussion, and the resources/reading lists. One Salem news search result (not read in
+  full; paywalled) linked two people now on Gather's roster to another Salem centre's
+  ownership; not used.
+  (6) Excluded per rules 1/2/11: facilitator bios' condition lists and "areas of focus"
+  (treatment-resistant depression, anxiety, PTSD/CPTSD, OCD, ADHD, addiction and substance use
+  disorders, postpartum depression, cancer, end-of-life anxiety, grief, gender dysphoria,
+  eating and other conditions); the psychologist's statement that some conditions "require
+  innovative approaches"; "profound healing", "life-changing transformation" and similar bio
+  language; the FAQ's "Integration can be the most meaningful part"; all testimonials
+  (testimonials-for-gather and per-facilitator testimonial pages); a facilitator's "over 100
+  psilocybin-assisted ... journeys" count; the FAQ's list of disqualifying conditions is
+  summarised only, not enumerated.
+*/}
