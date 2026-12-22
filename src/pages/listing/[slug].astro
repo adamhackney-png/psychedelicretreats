@@ -11,6 +11,7 @@ import CrisisSupportNote from '../../components/CrisisSupportNote.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import FieldArt from '../../components/FieldArt.astro';
 import PhotoField from '../../components/PhotoField.astro';
+import AreaMap from '../../components/AreaMap.astro';
 import { listingImages } from '../../lib/images';
 import ListingNextSteps from '../../components/ListingNextSteps.astro';
 import { CATEGORY_FIELD } from '../../lib/pattern';
@@ -34,6 +35,15 @@ const breadcrumbItems = isRetreat
   : [{ name: categoryLabel, path: primaryCategory?.path ?? '/retreats/' }, { name: d.name, path: `/listing/${listing.id}/` }];
 const location = d.region ? `${d.region}, ${d.country}` : d.country;
 const images = listingImages(d.images, d.name);
+const isStandard = d.mode === 'standard';
+const duration = d.durationLabel ?? (d.durationDays ? `${d.durationDays} days` : undefined);
+const price = d.priceFrom ? `From ${d.priceFrom}` : d.priceBandAUD ? PRICE_BANDS[d.priceBandAUD] : undefined;
+// Listings that take enquiries here show the form instead of a button.
+const cta = !isStandard || (d.enquiryEnabled && !d.affiliateUrl)
+  ? undefined
+  : d.affiliateUrl
+    ? { href: d.affiliateUrl, rel: 'sponsored nofollow noopener', kind: 'affiliate', label: d.affiliatePartner ? `View dates on ${d.affiliatePartner}` : 'View dates' }
+    : { href: d.website, rel: 'noopener noreferrer', kind: 'website', label: 'Visit official website' };
 const sources = d.sourceUrls.map((url) => ({ title: sourceLabel(url), url }));
 
 const jsonLd = articleJsonLd({
@@ -50,7 +60,7 @@ const jsonLd = articleJsonLd({
   <Breadcrumbs items={breadcrumbItems} />
 
   <div class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-    <div class="grid gap-10 lg:grid-cols-3">
+    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
       <div class="lg:col-span-2">
         <p class="text-xs font-semibold uppercase tracking-wide text-terracotta-600">{categoryLabel}</p>
         <h1 class="mt-1 font-serif text-3xl font-medium text-forest-900 sm:text-4xl">{d.name}</h1>
@@ -90,40 +100,12 @@ const jsonLd = articleJsonLd({
             {d.photoCredit && <figcaption class="mt-2 text-sm text-charcoal-soft">{d.photoCredit}</figcaption>}
           </figure>
         ) : (
-          <FieldArt seed={listing.id} color={CATEGORY_FIELD[d.categories[0]]} corner="tr" class="mt-6 aspect-[16/9] w-full" />
+          <FieldArt seed={listing.id} color={CATEGORY_FIELD[d.categories[0]]} corner="tr" class="mt-6 h-20 w-full" />
         )}
-
-        {/*
-          Neutral mode (Australian psilocybin/MDMA/ketamine services): body copy must be
-          a single factual sentence only — no descriptions, no promotional framing. See
-          CONTENT.md before adding a neutral-mode listing.
-        */}
-        <div class="prose-article mt-8">
-          <Content />
-        </div>
-
-        <div class="mt-10">
-          <h2 class="text-xl font-medium">Vetting checklist</h2>
-          <div class="mt-4">
-            <VettingChecklist vetting={d.vetting} />
-          </div>
-        </div>
-
-        <ListingNextSteps listing={listing} />
-
-        <div class="mt-8 rounded-lg border border-line bg-cream-dark/40 p-5">
-          <h3 class="text-sm font-semibold uppercase tracking-wide text-charcoal-soft">Map</h3>
-          <div class="mt-3 flex aspect-[16/6] items-center justify-center rounded-md border border-dashed border-line bg-white text-sm text-charcoal-soft">
-            Map embed placeholder — {location}
-          </div>
-        </div>
-
-        <div class="mt-8">
-          <SourcesList sources={sources} />
-        </div>
       </div>
 
-      <aside class="space-y-6">
+      <aside class="lg:col-start-3 lg:row-span-2 lg:row-start-1">
+        <div class="space-y-6 lg:sticky lg:top-24">
         <div class="rounded-lg border border-line bg-white p-5">
           <h2 class="text-sm font-semibold uppercase tracking-wide text-charcoal-soft">Facts</h2>
           <dl class="mt-3 space-y-2.5 text-sm">
@@ -131,16 +113,16 @@ const jsonLd = articleJsonLd({
               <dt class="text-charcoal-soft">Location</dt>
               <dd class="text-right font-medium text-charcoal">{location}</dd>
             </div>
-            {d.mode === 'standard' && d.durationDays && (
+            {isStandard && duration && (
               <div class="flex justify-between gap-4">
                 <dt class="text-charcoal-soft">Duration</dt>
-                <dd class="text-right font-medium text-charcoal">{d.durationDays} days</dd>
+                <dd class="text-right font-medium text-charcoal">{duration}</dd>
               </div>
             )}
-            {d.mode === 'standard' && d.priceBandAUD && (
+            {isStandard && price && (
               <div class="flex justify-between gap-4">
-                <dt class="text-charcoal-soft">Price band</dt>
-                <dd class="text-right font-medium text-charcoal">{PRICE_BANDS[d.priceBandAUD]}</dd>
+                <dt class="text-charcoal-soft">Price</dt>
+                <dd class="text-right font-medium text-charcoal">{price}</dd>
               </div>
             )}
             {d.mode === 'standard' && (
@@ -156,6 +138,7 @@ const jsonLd = articleJsonLd({
               </div>
             )}
           </dl>
+          {isStandard && price && <p class="mt-3 text-xs text-charcoal-soft">Based on the operator's published price. Check it before you book.</p>}
         </div>
 
         {d.mode === 'neutral' ? (
@@ -169,49 +152,72 @@ const jsonLd = articleJsonLd({
               Visit official service page →
             </a>
           </div>
-        ) : d.affiliateUrl ? (
-          <div class="space-y-3">
-            <a
-              href={d.affiliateUrl}
-              target="_blank"
-              rel="sponsored nofollow noopener"
-              data-outbound="affiliate"
-              data-listing={listing.id}
-              class="block rounded-lg bg-forest-600 px-4 py-3 text-center text-sm font-semibold text-cream transition hover:bg-forest-700"
-            >
-              {d.affiliatePartner ? `View dates on ${d.affiliatePartner}` : 'Visit official website'}
+        ) : cta ? (
+          <div id="listing-cta">
+            <a href={cta.href} target="_blank" rel={cta.rel} data-outbound={cta.kind} data-listing={listing.id} class="btn w-full text-center">
+              {cta.label}
             </a>
-            <p class="text-center text-xs text-charcoal-soft">
-              Referral link — we may earn a commission if you book.
-              {d.affiliatePartner && (
-                <>
-                  {' '}Or go to the{' '}
-                  <a href={d.website} target="_blank" rel="noopener noreferrer" data-outbound="website" data-listing={listing.id} class="underline">operator's own website</a>.
-                </>
-              )}
-            </p>
-            <DisclaimerBlock variant="affiliate" />
+            {cta.kind === 'affiliate' && (
+              <p class="mt-3 text-sm text-charcoal-soft">
+                Referral link: we may earn a commission if you book.
+                {d.affiliatePartner && (
+                  <>
+                    {' '}Or go to the{' '}
+                    <a href={d.website} target="_blank" rel="noopener noreferrer" data-outbound="website" data-listing={listing.id} class="underline">operator's own website</a>.
+                  </>
+                )}
+              </p>
+            )}
           </div>
-        ) : d.enquiryEnabled ? (
-          <EnquiryForm kind="enquire" listingSlug={listing.id} listingName={d.name} operatorEmail={d.contactEmail} />
         ) : (
-          <a
-            href={d.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-outbound="website"
-            data-listing={listing.id}
-            class="block rounded-lg bg-forest-600 px-4 py-3 text-center text-sm font-semibold text-cream transition hover:bg-forest-700"
-          >
-            Visit official website
-          </a>
+          <EnquiryForm kind="enquire" listingSlug={listing.id} listingName={d.name} operatorEmail={d.contactEmail} />
         )}
 
-        <DisclaimerBlock variant="legal" />
         {(d.categories.includes('ketamine') || d.categories.includes('psychedelic-assisted-therapy') || d.categories.includes('integration')) && (
           <CrisisSupportNote />
         )}
+        </div>
       </aside>
+
+      <div class="lg:col-span-2 lg:row-start-2">
+
+        {/*
+          Neutral mode (Australian psilocybin/MDMA/ketamine services): body copy must be
+          a single factual sentence only — no descriptions, no promotional framing. See
+          CONTENT.md before adding a neutral-mode listing.
+        */}
+        <div class="prose-article">
+          <Content />
+        </div>
+
+        <div class="mt-10">
+          <h2 class="text-xl font-medium">Vetting checklist</h2>
+          <div class="mt-4">
+            <VettingChecklist vetting={d.vetting} showQuestions={isStandard} />
+          </div>
+        </div>
+
+        {d.mapArea && (
+          <div class="mt-10">
+            <h2 class="text-xl font-medium">Where it is</h2>
+            <div class="mt-4">
+              <AreaMap area={d.mapArea} />
+            </div>
+          </div>
+        )}
+
+        <ListingNextSteps listing={listing} />
+
+        <div class="mt-8">
+          <SourcesList sources={sources} />
+        </div>
+
+        <div class="mt-8 space-y-4">
+          <DisclaimerBlock variant="legal" />
+          {d.affiliateUrl && <DisclaimerBlock variant="affiliate" />}
+        </div>
+      </div>
+
     </div>
 
     {/* Neutral-mode (Australian clinic) listings carry no calls to action, so no signup there. */}
@@ -221,4 +227,40 @@ const jsonLd = articleJsonLd({
       </div>
     )}
   </div>
+
+  {/* Phones only: keeps the button in reach once the one near the top has scrolled away. */}
+  {cta && (
+    <div id="listing-bar" class="fixed inset-x-0 bottom-0 z-40 border-t border-ink bg-paper px-4 py-3 lg:hidden" hidden>
+      <div class="flex items-center justify-between gap-4">
+        <p class="min-w-0 text-sm leading-tight">
+          {price && <span class="block font-semibold">{price}</span>}
+          {cta.kind === 'affiliate' && <span class="block text-xs text-charcoal-soft">Referral link</span>}
+        </p>
+        <a href={cta.href} target="_blank" rel={cta.rel} data-outbound={cta.kind} data-listing={listing.id} class="btn flex-none">
+          {cta.kind === 'affiliate' ? 'View dates' : 'Visit website'}
+        </a>
+      </div>
+    </div>
+  )}
+
+  <script>
+    const bar = document.getElementById('listing-bar');
+    const mainCta = document.getElementById('listing-cta');
+    const footer = document.querySelector('footer');
+    if (bar && mainCta) {
+      let past = false;
+      let atFooter = false;
+      const update = () => { bar.hidden = !past || atFooter; };
+      new IntersectionObserver(([entry]) => {
+        past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        update();
+      }).observe(mainCta);
+      if (footer) {
+        new IntersectionObserver(([entry]) => {
+          atFooter = entry.isIntersecting;
+          update();
+        }).observe(footer);
+      }
+    }
+  </script>
 </BaseLayout>
