@@ -7,6 +7,7 @@ import FieldBand from '../../../components/FieldBand.astro';
 import { CATEGORY_FIELD } from '../../../lib/pattern';
 import ListingCard from '../../../components/ListingCard.astro';
 import FindOperator from '../../../components/FindOperator.astro';
+import ListingStrip from '../../../components/ListingStrip.astro';
 import NewsletterSignup from '../../../components/NewsletterSignup.astro';
 import FilterBar from '../../../components/FilterBar.astro';
 import FAQComponent from '../../../components/FAQ.astro';
@@ -28,6 +29,9 @@ const pageDescription = copy.seoDescription ?? meta.description;
 const listings = (await getCollection('listings')).filter((entry) =>
   entry.data.categories.includes(category as any),
 );
+// Hubs that show a short listing strip straight after the intro. /retreats/ayahuasca/ is left out
+// until its December 2026 title test has been judged (ops/site-changes.md).
+const showStrip = ['psilocybin', 'breathwork'].includes(category!) && listings.length > 0;
 const destinationSlugs = [...new Set(listings.map((l) => l.data.destinationSlug))];
 
 const relatedGuides = (await getCollection('guides', (entry) => !entry.data.draft))
@@ -61,6 +65,12 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
     )}
   </FieldBand>
 
+  {showStrip && (
+    <section class="mx-auto max-w-[1360px] px-4 pb-10 sm:px-6 lg:px-10">
+      <ListingStrip listings={listings} legalAnchor={copy.legalNote && 'legal-status-heading'} />
+    </section>
+  )}
+
   {copy.legalNote && (
     <section class="mx-auto max-w-3xl px-4 pb-10 sm:px-6 lg:px-8" aria-labelledby="legal-status-heading">
       <div class="border-2 border-charcoal bg-white p-6">
@@ -81,7 +91,7 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
   {listings.length > 0 && (
     <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
       <FindOperator
-        listings={listings.slice(0, 6).map((l) => ({ slug: l.id, name: l.data.name, country: l.data.country }))}
+        listings={showStrip ? [] : listings.slice(0, 6).map((l) => ({ slug: l.id, name: l.data.name, country: l.data.country }))}
         listingsAnchor="listings"
       />
     </section>

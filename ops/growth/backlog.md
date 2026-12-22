@@ -67,13 +67,13 @@ substances, legality stated for international content). Paid ads are not an opti
 ## Added by sprint 2026-11-16
 - [ ] [planned 2026-12-07] Listing pages: add a "next step" block linking to the destination page, category guide and 2–3 related listings (listings have no `relatedListings`), to push operator clicks. (pr — code)
 - [x] When PR #37's listing-page signup merges, pass `source="listing"` to it. (pr) — done 2026-11-10 in PR #40 (the signup came from PR #39).
-- [ ] Re-verify cost-guide AUD figures with an "as of" date, then set `lastReviewed`. (adam/pr)
+- [ ] [planned 2026-12-28] Re-verify cost-guide AUD figures with an "as of" date, then set `lastReviewed`. (adam/pr)
 
 ## Added by report 2026-11-16
 - [x] [planned 2026-11-23] Title/description for the Peru vs Costa Rica vs Netherlands ayahuasca guide, from its safety and legality queries. (auto) — done 2026-11-16, live.
 - [ ] [planned 2026-11-30] A reason to subscribe beyond the monthly digest: e.g. the vetting checklist as a printable one-pager sent on signup (needs a MailerLite welcome automation). (adam + pr)
 - [ ] /guides/ index ranks near page one for "psilocybin retreat australia" and "psychedelic retreats australia" with no clicks: once the 2026-11-10 metadata has had 3-4 weeks, review its title/description and add a short intro naming those topics. (pr)
-- [ ] /retreats/ and /retreats/psilocybin/ get views but no operator clicks: check the "Find an operator" step is prominent after the redesign. (pr)
+- [ ] [planned 2026-12-28] /retreats/ and /retreats/psilocybin/ get views but no operator clicks: check the "Find an operator" step is prominent after the redesign. (pr)
 - [ ] [planned 2026-12-07: Netherlands truffle guide] New guides toward the pages-live target: "What happens at a Netherlands truffle retreat", "Travel insurance and psychedelic retreats". (pr)
 - [ ] Plan dates run one week ahead of the calendar (the plan written on Monday 16 Nov is "week of 2026-11-23") because the sprint's guard keys on the done file name; harmless, but worth realigning by hand one week. (adam)
 
@@ -141,7 +141,19 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Demand-gap sources blocked a fourth week running (2026-12-14: autocomplete and all four competitor sitemaps "fetch failed", proxy 403). Same fix as the 2026-11-23 item. (adam)
 
 ## Added by sprint 2026-12-21
-- [ ] The X Breath listing says "Byron Bay region", but the operator's home page (loaded again on 15 Dec) describes a Sydney-based practitioner with a Paddington clinic. Maintenance check of region and current offerings. (auto — listing edit)
-- [ ] Wild Heart Psychotherapy listing was researched from search summaries only (Aug TODO-ADAM); the site now loads. Maintenance pass: practitioner name, services, registration body. (auto — listing edit, unless it adds a TODO)
+- [x] [planned 2026-12-28] The X Breath listing says "Byron Bay region", but the operator's home page (loaded again on 15 Dec) describes a Sydney-based practitioner with a Paddington clinic. Maintenance check of region and current offerings. (auto — listing edit)
+- [x] [planned 2026-12-28] Wild Heart Psychotherapy listing was researched from search summaries only (Aug TODO-ADAM); the site now loads. Maintenance pass: practitioner name, services, registration body. (auto — listing edit, unless it adds a TODO)
 - [ ] Guides in the `legal` cluster on mental-health topics (e.g. ketamine) don't get the Lifeline note from the template; consider a frontmatter flag (e.g. `crisisNote: true`) instead of inline lines. (pr — code)
 - [ ] "ketamine pain clinic" ranks near page one, but the guide covers only mental-health access. A short, sourced line on how ketamine is used in hospital pain services (from a public hospital or ANZCA/FPM page, no clinic names) could serve it. (pr)
+
+## Added by report 2026-12-21
+- [ ] /guides/what-happens-at-an-ayahuasca-retreat/ sits around positions 13-17 for "ayahuasca retreat", "ayahuasca in australia" and "ayahuasca retreat safety" (no clicks yet, live since 8 Dec). Once it has 3-4 weeks of data, review its title/description and opening answer for those queries; coordinate with the /retreats/ayahuasca/ freeze so the two pages don't compete. (auto/pr)
+- [ ] /tools/legality-map/ still has impressions but no clicks around position 24 after the 1 Dec metadata move. Its metadata is in src/content/pages/, which still goes to review until the classifier regex includes `pages` (see the 2026-12-07 item). Revisit in January. (pr)
+- [ ] Demand-gap sources blocked a fifth week running (2026-12-21: autocomplete and all four competitor sitemaps "fetch failed", proxy 403 for suggestqueries.google.com). Same fix as the 2026-11-23 item. (adam)
+
+## Added by sprint 2026-12-28
+- [ ] Etnikas listing: the 7-day price differs on the operator's own site (US$1,700 home page, US$1,900 retreat page). Re-check and state both or the retreat page's. (auto — listing edit)
+- [ ] Peru destination page's cost table (program A$4,500–9,000) is above current prices for shorter programs; bring it into line with the cost guide once that PR merges. (pr)
+- [ ] Cost guide: re-check flight, insurance and hotel ranges and the Netherlands and Jamaica totals against sources, then set `lastReviewed`. (adam/pr)
+- [ ] /guides/breathwork-retreats-in-australia/ says we reviewed two operators, both near Byron Bay, and that neither publishes screening or pricing. We now list more, and The X Breath publishes both. Rewrite that section. (pr)
+- [ ] Extend the listing strip to /retreats/ayahuasca/ once its title test is judged, and to the other hubs if it lifts clicks. (pr — code)
