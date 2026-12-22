@@ -1,0 +1,114 @@
+---
+name: "Space Clinic"
+categories: ["psilocybin"]
+mode: "standard"
+destinationSlug: "oregon"
+country: "United States"
+region: "Portland, Oregon"
+priceBandAUD: "under3k"
+languages: ["English"]
+groupSizeMax: 4
+website: "https://spaceportland.com/"
+enquiryEnabled: false
+claimed: false
+vetting:
+  legalJurisdiction: "stated"
+  medicalScreening: "unverified"
+  facilitatorExperience: "stated"
+  emergencyProtocol: "stated"
+  independentReviews: "stated"
+  pricingDisclosed: "stated"
+sourceUrls:
+  - "https://spaceportland.com/"
+  - "https://spaceportland.com/pricing/"
+  - "https://spaceportland.com/about-us/"
+  - "https://spaceportland.com/plan/"
+  - "https://spaceportland.com/facilities/"
+  - "https://spaceportland.com/facilitators/"
+  - "https://spaceportland.com/preparation-2/"
+  - "https://spaceportland.com/contract/"
+  - "https://spaceportland.com/contact/"
+  - "https://psilocybin.oregon.gov/license-directory"
+  - "https://www.oregon.gov/oha/ph/preventionwellness/pages/psilocybin-access-psilocybin-services.aspx"
+images: []
+summary: "A physician-owned psilocybin service centre in Portland, Oregon, offering private, group and low-dose day sessions under the state program, with published all-inclusive pricing."
+publishedAt: 2026-12-16
+updatedAt: 2026-12-16
+---
+
+import AudPrice from '../../components/AudPrice.astro';
+import PriceFootnote from '../../components/PriceFootnote.astro';
+
+Space Clinic, which also calls itself Space Psychedelic Clinic, describes itself as a licensed, physician-owned psilocybin service centre at 11125 NE Weidler St in Portland, Oregon, about five minutes from Portland International Airport. It operates within the state-regulated Oregon Psilocybin Services framework, and "Space Clinic" appears as a service-centre licensee in the Oregon Health Authority's opt-in licensee directory (as reviewed on 16 December 2026). The site names the owner only as "Dr Lee", described by the operator as a physician. The facilitators page lists 12 facilitators, each of whom appears as a facilitator licensee in the same directory.
+
+This is a day-session model rather than a residential retreat. The clinic has three client rooms and a garden. A private session runs for six hours, in a morning or evening slot, and the package includes a one-hour preparation session, which the operator says is usually held by phone or video about a week beforehand, and one integration session afterwards. Two sessions can be booked as a package, at least two days apart. Public group sessions are held about twice a month for up to four people. They run for five hours, with a lower maximum dose than private sessions, and past dates have included women's and LGBTQIA2S+ groups. Private groups of two to four people can be arranged by contacting the clinic, and a two-hour low-dose session is also offered. The operator's travel guide suggests that visitors from outside Portland allow at least two nights. Its client agreement says clients must not drive home after a session.
+
+The operator states that the psilocybin it uses comes from state-licensed manufacturers and is laboratory-tested, and that a lab analysis is sent to each client. It notes Oregon's exclusion criteria: people taking lithium, or with active suicidal ideation or active psychosis, cannot take part. The preparation page publishes a medical emergency plan, which states that emergency services are called immediately for life-threatening emergencies and that an emergency contact is recorded for every client. Under Oregon's program, participants must be 21 or over, and no prescription or Oregon residency is required. The operator says it sees clients from other states and from overseas.
+
+Published pricing at the time of review was USD $925 for a private session (approx. <AudPrice usd={925} />), which the operator describes as all-inclusive: the facilitator fee, the psilocybin product, tax and the clinic fee. The pricing page lists a two-session package at $1,750 (approx. <AudPrice usd={1750} />), a public group session at $500, a low-dose session at $325, and private groups at $750 per person for two people or $600 per person for three or four. A product from another licensed manufacturer, Sacred Spore, is available for $50 extra. The operator also invites clients on limited incomes to ask for a reduced rate. Its client agreement sets a $150 fee for cancelling or rescheduling and a cleaning fee of up to $200.
+
+This service operates in Oregon, USA, where psilocybin services are legal for adults 21+ at licensed service centres under a state-regulated program. Psilocybin remains a prohibited substance in Australia outside the authorised clinical pathway. Australians travel at their own responsibility; this is not medical advice.
+
+<PriceFootnote />
+
+{/*
+  TODO-ADAM: (1) Licence: the operator calls itself a "licensed psilocybin service center"
+  but publishes NO licence number anywhere on the pages reviewed. "Space Clinic" is listed
+  as a Service Center in the OPS licensee directory (psilocybin.oregon.gov/license-directory,
+  via its public JSON api/public/ApprovedLicenses/GetConsentingLicenses, checked 16 Dec 2026),
+  but that directory is opt-in and itself says it "is not used for license verification".
+  The official status search (psilocybin.oregon.gov/search-approved-licenses) could not be
+  used: it needs a licence ID we don't have, and its Search button stayed disabled in
+  Playwright even after a licence type was selected. No OHA order or PDF naming Space Clinic
+  was found. Licence status is NOT verified. Check it before merge.
+  (2) Owner credentials: the site says "physician-owned" and "Dr. Lee, MD" but never gives
+  a full name, so nothing was checked against the Oregon Medical Board. The listing says only
+  that the operator describes the owner as a physician. Facilitator clinical titles on the
+  team page (LPC, licensed psychologist, RN, MSW) were not checked against any register and
+  are not in the listing. All 12 facilitator names do appear as Facilitator licensees in the
+  opt-in directory (two with small spelling differences: "Michele Koh Morollo", "Ryan
+  Hillmann"). That supports facilitatorExperience "stated" but is not licence verification.
+  (3) Prices conflict across the site. The pricing page (used in the listing) says $925
+  private, $1,750 for two sessions, $500 public group and a $365 deposit. The homepage FAQ
+  says $1,700 for two sessions. The about-us and plan FAQs still say $900 private, $475
+  group, $1,650 for two sessions and a $340 deposit. Confirm the current figures before merge.
+  (4) priceBandAUD "under3k" is keyed to the US$925 private session (about A$1,320 at the
+  site's 1.43 fallback rate; stays under A$3,000 up to a rate of about 3.2). The two-session
+  package (US$1,750, about A$2,500) also stays under A$3,000 up to a rate of about 1.71.
+  Robust, but it is a per-session price, not per retreat (same issue as Satya).
+  (5) Address: the contact page and footer say "11125 NE Weidler St"; the site header says
+  "11125 NW Wiedler St". The listing uses NE Weidler. The homepage says services run
+  "seven days a week" while the footer gives Mon-Fri 9-5 hours (probably office hours);
+  the listing does not state hours. Client counts conflict ("over 1500", "almost 1500",
+  "More than 1,000") and are left out.
+  (6) medicalScreening "unverified" (stricter call): the site repeats Oregon's exclusion
+  criteria but makes no clear statement that the centre itself screens clients. The Satya
+  precedent marked near-identical wording "stated", so upgrading is defensible if you prefer.
+  independentReviews "stated" per the satya/epic/vital-reset precedent: the homepage shows
+  "Google Reviews" excerpts with a 4.9 rating counter. The Google listing itself was not
+  checked, so the stricter "unverified" is available. emergencyProtocol "stated": the
+  preparation page publishes a written medical emergency plan (911 for life-threatening
+  emergencies, first aid on site, emergency contact recorded, staff contact the owner).
+  (7) Remote contact: preparation and integration sessions are "typically done remotely,
+  over phone or video", and Dr Lee offers free phone consultations and texting before and
+  after sessions. For Australians this means talk-only contact with Oregon staff while they
+  are in Australia. No psilocybin is supplied off-site (OHA: consumed only at the centre),
+  but the site also gives medication advice: do not taper psychiatric medication, SSRI users
+  may need 5-10 mg more, and ask a GP for ondansetron (Zofran). All of this is left out of
+  the listing. Your call whether the remote pre-session contact needs any wording.
+  (8) One facilitator's bio (Jadryn Ownbey) mentions past work "helping others in the
+  underground" before licensing. It is not in the listing and nothing current is offered
+  outside the licensed program. Noted for rule 3 awareness only.
+  (9) Excluded per rules 1/2/11: the homepage list of conditions (depression,
+  treatment-resistant depression, anxiety, end-of-life anxiety, PTSD, substance addiction);
+  "linked with numerous health benefits"; "the method that is most successful in treating
+  mental health conditions"; the "large dose journeys are more strongly linked with positive
+  mental health benefits" line; "Your brain starts to change"; "comfort is key to healing";
+  "life-changing"; condition-focused blog posts (depression, addiction); all Google review
+  quotes and the testimonials page; comparative claims ("most affordable ... in the state,
+  and the country", "most experienced ... in the world", "a leader in group psilocybin
+  facilitation"); "2 Awards Won" and media features (unsourced); the Willamette Week
+  article; dosage figures (up to 50 mg, typical 25-40 mg); the research-study recruitment
+  page, including the OHSU OPEN study incentive of up to US$350 (not verified with OHSU);
+  and the hotel/Airbnb recommendations and discount code.
+*/}
