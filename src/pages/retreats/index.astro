@@ -6,6 +6,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CategoryTile from '../../components/CategoryTile.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import FindOperator from '../../components/FindOperator.astro';
+import ListingStrip from '../../components/ListingStrip.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { RETREAT_CATEGORIES, CATEGORY_META, isRetreatCategory } from '../../lib/site';
 import { itemListJsonLd } from '../../lib/seo';
@@ -17,7 +18,6 @@ const allListings = await getCollection(
   (entry) => entry.data.mode === 'standard' && entry.data.categories.some(isRetreatCategory),
 );
 const listings = allListings.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-const featured = listings.slice(0, 6);
 
 // Only offer filter options that have at least one listing behind them.
 const filterCategories = RETREAT_CATEGORIES.filter((cat) =>
@@ -45,10 +45,11 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
   </section>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <FindOperator
-      listings={featured.map((l) => ({ slug: l.id, name: l.data.name, country: l.data.country }))}
-      listingsAnchor="listings"
-    />
+    <ListingStrip listings={listings} />
+  </section>
+
+  <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
+    <FindOperator listingsAnchor="listings" />
   </section>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 lg:px-10">
