@@ -138,7 +138,7 @@ const jsonLd = articleJsonLd({
               </div>
             )}
           </dl>
-          {isStandard && price && <p class="mt-3 text-xs text-charcoal-soft">The operator's published price. Check it before you book.</p>}
+          {isStandard && price && <p class="mt-3 text-xs text-charcoal-soft">Based on the operator's published price. Check it before you book.</p>}
         </div>
 
         {d.mode === 'neutral' ? (
@@ -193,7 +193,7 @@ const jsonLd = articleJsonLd({
         <div class="mt-10">
           <h2 class="text-xl font-medium">Vetting checklist</h2>
           <div class="mt-4">
-            <VettingChecklist vetting={d.vetting} />
+            <VettingChecklist vetting={d.vetting} showQuestions={isStandard} />
           </div>
         </div>
 

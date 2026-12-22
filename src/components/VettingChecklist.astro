@@ -1,5 +1,7 @@
 ---
 interface Props {
+  /** Off for neutral-mode clinic listings, which carry facts only. */
+  showQuestions?: boolean;
   vetting: {
     legalJurisdiction: 'stated' | 'unverified';
     medicalScreening: 'stated' | 'unverified';
@@ -10,7 +12,7 @@ interface Props {
   };
 }
 
-const { vetting } = Astro.props;
+const { vetting, showQuestions = true } = Astro.props;
 
 const LABELS: Record<keyof Props['vetting'], string> = {
   legalJurisdiction: 'Legal jurisdiction disclosed',
@@ -65,7 +67,7 @@ const toAsk = items.filter((item) => item.status === 'unverified');
       </li>
     ))}
   </ul>
-  {toAsk.length > 0 && (
+  {showQuestions && toAsk.length > 0 && (
     <div class="mt-5 border-t border-line pt-4 text-sm">
       <p class="font-semibold text-charcoal">Ask before you book</p>
       <ul class="mt-2 list-disc space-y-1.5 pl-5 text-charcoal">
