@@ -15,6 +15,13 @@ const listings = defineCollection({
     destinationSlug: z.string(),
     country: z.string(),
     region: z.string().optional(),
+    // Town or area the listing page's map shows, e.g. "Loenen, Apeldoorn, Netherlands". Never a street
+    // address: leave it out if the operator doesn't say where it is, or runs in several places.
+    mapArea: z.string().optional(),
+    // The operator's lowest published price, in their own currency, e.g. "€1,990 for 3 days".
+    priceFrom: z.string().optional(),
+    // Use instead of the durationDays figure when there is more than one length, e.g. "3 or 5 days".
+    durationLabel: z.string().optional(),
     priceBandAUD: z.enum(['under3k', '3k-6k', '6k-10k', '10kplus']).optional(),
     durationDays: z.number().int().positive().optional(),
     languages: z.array(z.string()).default(['English']),

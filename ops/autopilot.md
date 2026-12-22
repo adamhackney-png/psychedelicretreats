@@ -44,8 +44,8 @@ never use AI images of real places, products or people.
 
 ## Build list (take the first that isn't done)
 
-1. The individual listing page, once Adam approves the improvements proposed on 23 Dec 2026.
-2. "Ten questions" on listings: operators' own written answers to the same safety questions, shown word for word and dated,
+1. (Done 23 Dec 2026) The individual listing page. Keep filling in listings to the tangerine-retreat pattern.
+2. "12 questions" on listings: operators' own written answers to the questions in our vetting guide, shown word for word and dated,
    then a page comparing them side by side.
 3. A gallery check: every listing whose operator has given permission shows photos of the venue it lists.
 

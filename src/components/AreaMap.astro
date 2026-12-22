@@ -1,0 +1,22 @@
+---
+/** Map of the town or area a listing is in. It never points at a street address. */
+interface Props {
+  area: string;
+}
+const { area } = Astro.props;
+const q = encodeURIComponent(area);
+---
+
+<div>
+  <iframe
+    src={`https://www.google.com/maps?q=${q}&z=9&output=embed`}
+    title={`Map of the area around ${area}`}
+    loading="lazy"
+    referrerpolicy="no-referrer"
+    class="block h-72 w-full border border-line sm:h-80"
+  ></iframe>
+  <p class="mt-2 text-sm text-charcoal-soft">
+    General area only, not the exact address.
+    <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noopener noreferrer" class="underline">Open in Google Maps</a>
+  </p>
+</div>

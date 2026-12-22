@@ -21,15 +21,26 @@ const LABELS: Record<keyof Props['vetting'], string> = {
   pricingDisclosed: 'Pricing disclosed upfront',
 };
 
+// What to ask when the operator doesn't publish it (wording follows the 12-question guide).
+const ASK: Record<keyof Props['vetting'], string> = {
+  legalJurisdiction: 'What is your legal basis for running this here?',
+  medicalScreening: 'What does your screening involve, and who reviews it?',
+  facilitatorExperience: 'Who are the facilitators, and what training do they have?',
+  emergencyProtocol: 'What happens in a medical emergency, and how far away is the nearest hospital?',
+  independentReviews: 'Where can I read reviews that aren\'t on your own site?',
+  pricingDisclosed: 'What does it cost in full, and what is extra?',
+};
+
 const items = (Object.keys(LABELS) as (keyof Props['vetting'])[]).map((key) => ({
   label: LABELS[key],
   status: vetting[key],
+  ask: ASK[key],
 }));
+const toAsk = items.filter((item) => item.status === 'unverified');
 ---
 
 <div class="rounded-lg border border-line bg-white p-5">
-  <h3 class="text-sm font-semibold uppercase tracking-wide text-forest-700">Vetting checklist</h3>
-  <p class="mt-1 text-xs text-charcoal-soft">
+  <p class="text-sm text-charcoal-soft">
     Self-reported by the operator's public materials and reviewed by us where possible. "Stated" means the
     operator publicly discloses this; it is not independent verification.
   </p>
@@ -54,4 +65,12 @@ const items = (Object.keys(LABELS) as (keyof Props['vetting'])[]).map((key) => (
       </li>
     ))}
   </ul>
+  {toAsk.length > 0 && (
+    <div class="mt-5 border-t border-line pt-4 text-sm">
+      <p class="font-semibold text-charcoal">Ask before you book</p>
+      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-charcoal">
+        {toAsk.map((item) => <li>{item.ask}</li>)}
+      </ul>
+    </div>
+  )}
 </div>
