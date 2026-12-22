@@ -73,3 +73,7 @@ Adapted from multica-ai/andrej-karpathy-skills (MIT).
   rather than deleting it.
 - Define how you'll know it works (build passes, the page renders, the form submits) and check it before
   saying done.
+
+## How the site runs
+
+Read `ops/autopilot.md`: who merges, what is held for Adam, the slop test and the build list.
