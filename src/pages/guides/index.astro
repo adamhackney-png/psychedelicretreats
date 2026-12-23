@@ -8,6 +8,17 @@ import { getPageMeta } from '../../lib/page-meta';
 const pageMeta = await getPageMeta('guides');
 
 const guides = (await getCollection('guides')).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const CLUSTERS = [
+  { id: 'retreats', label: 'Choosing a retreat' },
+  { id: 'safety', label: 'Safety' },
+  { id: 'legal', label: 'What is legal' },
+  { id: 'adjacent', label: 'In Australia' },
+];
+const known = CLUSTERS.map((c) => c.id) as string[];
+const groups = [
+  ...CLUSTERS.map((c) => ({ label: c.label, items: guides.filter((g) => g.data.cluster === c.id) })),
+  { label: 'More guides', items: guides.filter((g) => !known.includes(g.data.cluster ?? '')) },
+].filter((g) => g.items.length > 0);
 const jsonLd = itemListJsonLd(guides.filter((g) => !g.data.draft).map((g) => ({ name: g.data.title, path: `/guides/${g.id}/` })));
 ---
 
@@ -19,7 +30,7 @@ const jsonLd = itemListJsonLd(guides.filter((g) => !g.data.draft).map((g) => ({ 
   <Breadcrumbs items={[{ name: 'Guides', path: '/guides/' }]} />
 
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <h1 class="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">Guides</h1>
+    <h1 class="display">Guides</h1>
     <p class="mt-3 max-w-2xl text-charcoal-soft">
       Guides for Australians on psilocybin and other psychedelic retreats: where they are legal overseas, what
       Australian law allows, costs, safety screening and integration. Sourced and informational — not medical or
@@ -28,20 +39,22 @@ const jsonLd = itemListJsonLd(guides.filter((g) => !g.data.draft).map((g) => ({ 
   </section>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-12 sm:px-6 lg:px-10">
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {guides.map((guide) => (
-        <a href={`/guides/${guide.id}/`} class="relative rounded-lg border border-line bg-white p-5 shadow-sm transition hover:shadow-md">
-          {guide.data.draft && (
-            <span class="absolute right-4 top-4 rounded-full bg-terracotta-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-terracotta-600">
-              Draft
-            </span>
-          )}
-          <p class="text-xs font-semibold uppercase tracking-wide text-terracotta-600">{guide.data.cluster ?? 'Guide'}</p>
-          <h2 class="mt-1 font-serif text-lg font-medium text-forest-900">{guide.data.title}</h2>
-          <p class="mt-2 text-sm text-charcoal-soft">{guide.data.description}</p>
-        </a>
-      ))}
-    </div>
+    {groups.map((g) => (
+      <div class="mt-12 grid gap-x-12 gap-y-4 first:mt-0 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <h2 class="text-3xl">{g.label}</h2>
+        <ul class="border-t-2 border-ink">
+          {g.items.map((guide) => (
+            <li>
+              <a href={`/guides/${guide.id}/`} class="group block border-b border-ink py-5 text-ink no-underline">
+                {guide.data.draft && <span class="label text-tomato">Draft</span>}
+                <h3 class="font-serif text-[1.625rem] leading-[1.12] group-hover:text-cobalt">{guide.data.title}</h3>
+                <p class="mt-2 max-w-[44rem] text-charcoal-soft">{guide.data.description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </section>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">

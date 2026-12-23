@@ -1,11 +1,11 @@
 ---
-import { listingImages } from "../../../lib/images";
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import FieldBand from '../../../components/FieldBand.astro';
 import { CATEGORY_FIELD } from '../../../lib/pattern';
-import ListingCard from '../../../components/ListingCard.astro';
+import ListingRow from '../../../components/ListingRow.astro';
+import { placeOf } from '../../../lib/plates';
 import FindOperator from '../../../components/FindOperator.astro';
 import ListingStrip from '../../../components/ListingStrip.astro';
 import NewsletterSignup from '../../../components/NewsletterSignup.astro';
@@ -49,7 +49,7 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
 >
   <Breadcrumbs items={[{ name: 'Retreats', path: '/retreats/' }, { name: meta.label, path: `/retreats/${meta.slug}/` }]} />
 
-  <FieldBand seed={`category-${meta.slug}`} color={CATEGORY_FIELD[meta.slug]}>
+  <FieldBand seed={`category-${meta.slug}`} color={CATEGORY_FIELD[meta.slug]} plate={listings.length > 0 ? 'world' : undefined} points={listings.map(placeOf)}>
     <h1 class="font-serif text-4xl sm:text-5xl">{meta.label}</h1>
     <p class="mt-4 max-w-3xl text-[1.1rem]">{copy.intro}</p>
     {copy.guideLinks && copy.guideLinks.length > 0 && (
@@ -102,32 +102,16 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
   </section>
 
   <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 lg:px-10">
-    <h2 class="sr-only">Listings</h2>
+    <h2 class="mb-5 text-3xl">{listings.length} {listings.length === 1 ? 'listing' : 'listings'}</h2>
     {listings.length === 0 ? (
       <p class="rounded-lg border border-line bg-white p-6 text-sm text-charcoal-soft">
         We don't have listings in this category live yet — check back soon, or{' '}
         <a href="/for-operators/" class="text-forest-600 underline">let us know if you run one</a>.
       </p>
     ) : (
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {listings.map((listing, i) => (
-          <ListingCard
-            index={i}
-            slug={listing.id}
-            name={listing.data.name}
-            mode={listing.data.mode}
-            categoryLabel={meta.label}
-            country={listing.data.country}
-            destinationSlug={listing.data.destinationSlug}
-            region={listing.data.region}
-            priceBandAUD={listing.data.priceBandAUD}
-            durationDays={listing.data.durationDays}
-            featuredTier={listing.data.featuredTier}
-            claimed={listing.data.claimed}
-            image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
-          />
-        ))}
-      </div>
+      <ul class="border-t-2 border-ink">
+        {listings.map((listing) => <ListingRow listing={listing} />)}
+      </ul>
     )}
   </section>
 

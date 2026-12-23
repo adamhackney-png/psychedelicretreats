@@ -43,7 +43,7 @@ const inputId = `newsletter-email-${source}`;
     {offer && <p class:list={['font-bold text-white', compact ? 'text-[0.95rem]' : 'text-base']}>{offer}</p>}
     {checklist && (
       <div class="border border-white/60 p-4 text-white" data-checklist-preview>
-        <p class="text-sm font-bold uppercase tracking-wide">A look at the checklist</p>
+        <p class="label">A look at the checklist</p>
         <ol class="mt-2 space-y-1 text-[0.95rem]">
           {previewQuestions.map((q) => <li>{q.n}. {q.text}</li>)}
         </ol>

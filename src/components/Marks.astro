@@ -1,0 +1,25 @@
+---
+/** Six marks, one per vetting check: solid square = we found it published, open triangle = we couldn't find it. */
+import { CHECKS, type Vetting } from '../lib/checks';
+interface Props {
+  vetting: Vetting;
+}
+const { vetting } = Astro.props;
+const found = CHECKS.filter((c) => vetting[c.key] === 'stated').length;
+---
+
+<span class="marks" role="img" aria-label={`${found} of ${CHECKS.length} safety and booking details found`}>
+  {CHECKS.map((c) => (
+    <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      {vetting[c.key] === 'stated' ? <path d="M0 0h12v12H0z" fill="currentColor" /> : <path d="M1 11V1.8L10.2 11z" fill="none" stroke="currentColor" stroke-width="1.3" />}
+    </svg>
+  ))}
+</span>
+
+<style>
+  .marks {
+    display: inline-flex;
+    gap: 4px;
+    vertical-align: middle;
+  }
+</style>

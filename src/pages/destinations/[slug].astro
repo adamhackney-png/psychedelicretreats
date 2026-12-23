@@ -1,13 +1,12 @@
 ---
-import { listingImages } from '../../lib/images';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import FieldBand from '../../components/FieldBand.astro';
 import LegalStatusPanel from '../../components/LegalStatusPanel.astro';
-import ListingCard from '../../components/ListingCard.astro';
+import ListingRow from '../../components/ListingRow.astro';
+import { isPlate, placeOf } from '../../lib/plates';
 import FAQ from '../../components/FAQ.astro';
-import { CATEGORY_META } from '../../lib/site';
 
 export async function getStaticPaths() {
   const destinations = await getCollection('destinations');
@@ -27,8 +26,9 @@ const listings = (await getCollection('listings')).filter((l) => l.data.destinat
 >
   <Breadcrumbs items={[{ name: 'Destinations', path: '/destinations/' }, { name: d.name, path: `/destinations/${destination.id}/` }]} />
 
-  <FieldBand seed={`destination-${destination.id}`}>
-    <h1 class="font-serif text-4xl sm:text-5xl">{d.name}</h1>
+  <FieldBand seed={`destination-${destination.id}`} color="cobalt" plate={isPlate(destination.id) ? destination.id : undefined} points={listings.filter((l) => l.data.mode === 'standard').map(placeOf)}>
+    <h1 class="display">{d.name}</h1>
+    {listings.length > 0 && <p class="mt-4 text-[1.125rem]"><a href="#listings" class="underline underline-offset-4">{listings.length} {listings.length === 1 ? 'listing' : 'listings'} here</a></p>}
   </FieldBand>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-10 sm:px-6 lg:px-10">
@@ -43,7 +43,7 @@ const listings = (await getCollection('listings')).filter((l) => l.data.destinat
 
   {d.costTableAUD.length > 0 && (
     <section class="mx-auto max-w-[1360px] px-4 pb-10 sm:px-6 lg:px-10">
-      <h2 class="text-xl font-medium">Typical costs (AUD)</h2>
+      <h2 class="text-3xl">Typical costs (AUD)</h2>
       <p class="mt-1 text-xs text-charcoal-soft">Indicative only — verify current pricing before booking.</p>
       <div class="mt-4 overflow-x-auto rounded-lg border border-line bg-white">
         <table class="w-full text-left text-sm">
@@ -71,27 +71,11 @@ const listings = (await getCollection('listings')).filter((l) => l.data.destinat
   )}
 
   {listings.length > 0 && (
-    <section class="mx-auto max-w-[1360px] px-4 pb-10 sm:px-6 lg:px-10">
-      <h2 class="text-xl font-medium">Listings in {d.name}</h2>
-      <div class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {listings.map((listing, i) => (
-          <ListingCard
-            index={i}
-            slug={listing.id}
-            name={listing.data.name}
-            mode={listing.data.mode}
-            categoryLabel={CATEGORY_META[listing.data.categories[0]]?.label ?? listing.data.categories[0]}
-            country={listing.data.country}
-            destinationSlug={listing.data.destinationSlug}
-            region={listing.data.region}
-            priceBandAUD={listing.data.priceBandAUD}
-            durationDays={listing.data.durationDays}
-            featuredTier={listing.data.featuredTier}
-            claimed={listing.data.claimed}
-            image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
-          />
-        ))}
-      </div>
+    <section id="listings" class="wrap pb-16">
+      <h2 class="text-3xl">Listings in {d.name}</h2>
+      <ul class="mt-6 border-t-2 border-ink">
+        {listings.map((listing) => <ListingRow listing={listing} />)}
+      </ul>
     </section>
   )}
 

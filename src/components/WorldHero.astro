@@ -1,0 +1,210 @@
+---
+/**
+ * Homepage hero: the world in the site's squares and triangles, centred on the Pacific, with a line from
+ * Australia to each country we list. Pointing at a country (on the map or in the index) picks out its line.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { kmFromSydney, project, type LatLon } from '../lib/plates';
+
+interface Props {
+  listings: CollectionEntry<'listings'>[];
+}
+const { listings } = Astro.props;
+
+const SYDNEY: LatLon = [-33.87, 151.21];
+const home = project('world', SYDNEY);
+// The point on the map, and which side of it the name sits so names don't collide.
+const SPOTS: Record<string, { at: LatLon; side: 'l' | 'r' }> = {
+  australia: { at: SYDNEY, side: 'r' },
+  netherlands: { at: [52.2, 5.3], side: 'r' },
+  oregon: { at: [44.1, -121.5], side: 'l' },
+  jamaica: { at: [18.1, -77.3], side: 'r' },
+  peru: { at: [-10.5, -75], side: 'l' },
+};
+
+const destinations = await getCollection('destinations');
+const stops = Object.entries(SPOTS)
+  .map(([slug, spot]) => {
+    const dest = destinations.find((d) => d.id === slug)!;
+    const p = project('world', spot.at);
+    const w = p.x * 2;
+    const h = p.y * 0.63;
+    const hx = home.x * 2;
+    const hy = home.y * 0.63;
+    return {
+      slug,
+      name: dest.data.name.replace(', USA', ''),
+      count: listings.filter((l) => l.data.destinationSlug === slug).length,
+      // Australia's retreats are breathwork, not psychedelic: say so wherever they're counted.
+      noun: listings.every((l) => l.data.destinationSlug !== slug || l.data.categories[0] === 'breathwork') ? 'breathwork retreat' : 'retreat',
+      km: kmFromSydney(spot.at),
+      ...p,
+      side: spot.side,
+      path: slug === 'australia' ? undefined : `M${hx} ${hy}Q${(hx + w) / 2} ${Math.min(h, hy) - Math.abs(w - hx) * 0.12} ${w} ${h}`,
+      legal: dest.data.legalStatus.summary,
+    };
+  })
+  .filter((s) => s.count > 0)
+  .sort((a, b) => b.count - a.count);
+const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+---
+
+<section class="hero" data-world>
+  <div class="wrap top">
+    <h1 class="display text-white">Legal psychedelic retreats, mapped for Australians</h1>
+    <div class="intro">
+      <p>
+        {listings.length} retreats in {NUMBER[stops.length] ?? stops.length} countries. For each one, we record what the operator says about the law, medical
+        screening, emergencies and price, and what we couldn't find.
+      </p>
+      <form action="/search/" method="get">
+        <label for="hero-search" class="sr-only">Search retreats</label>
+        <input id="hero-search" type="text" name="q" placeholder="Search a place or retreat" />
+        <button type="submit">Search</button>
+      </form>
+      <p class="quiz"><a href="/tools/retreat-match/">Not sure? Answer 8 questions</a></p>
+    </div>
+  </div>
+
+  <div class="world">
+    <svg class="lines" viewBox="0 0 200 63" aria-hidden="true">
+      {stops.map((s) => s.path && <path d={s.path} data-stop={s.slug} pathLength="1" />)}
+    </svg>
+    {stops.map((s) => (
+      <a href={`/destinations/${s.slug}/`} class:list={['stop', `side-${s.side}`]} style={`left:${s.x}%;top:${s.y}%`} data-stop={s.slug} tabindex="-1" aria-hidden="true">
+        <span class="dot"></span>
+        <span class="tag">{s.name}</span>
+      </a>
+    ))}
+  </div>
+
+  <nav class="index" aria-label="Retreats by country">
+    <ul class="wrap">
+      {stops.map((s) => (
+        <li>
+          <a href={`/destinations/${s.slug}/`} data-stop={s.slug}>
+            <span class="place">{s.name}</span>
+            <span class="count">{s.count} {s.noun}{s.count !== 1 && 's'}{s.slug !== 'australia' && `, ${s.km.toLocaleString('en-AU')} km from Sydney`}</span>
+            <span class="legal">{s.legal}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</section>
+
+<style>
+  .hero { background: var(--color-cobalt); color: #fff; overflow: hidden; }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 2rem 5rem;
+    align-items: end;
+    padding-top: 3.5rem;
+  }
+  .display { max-width: 12em; }
+  .intro p { font-size: 1.125rem; line-height: 1.5; }
+  form { display: flex; margin-top: 1.25rem; background: #fff; }
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 3.25rem;
+    padding: 0 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+  input::placeholder { color: var(--color-charcoal-soft); opacity: 1; }
+  input:focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 0; }
+  button { padding: 0 1.5rem; background: var(--color-ink); color: #fff; font-weight: 600; cursor: pointer; transition: background-color 0.15s; }
+  button:hover { background: var(--color-tomato); }
+  .intro .quiz { margin-top: 0.75rem; font-size: 1rem; }
+  .quiz a { color: #fff; text-underline-offset: 4px; text-decoration: underline; }
+
+  .world {
+    position: relative;
+    aspect-ratio: 200 / 63;
+    margin-top: 1.5rem;
+    background: url(/plates/world-home.svg) 0 0 / 100% 100% no-repeat;
+  }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .lines path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 0.22;
+    transition: opacity 0.2s;
+  }
+  .stop { position: absolute; color: var(--color-ink); text-decoration: none; }
+  .dot {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    translate: -50% -50%;
+    background: var(--color-marigold);
+    border: 3px solid var(--color-ink);
+  }
+  .tag {
+    position: absolute;
+    top: 0;
+    translate: 0 -50%;
+    padding: 0.25rem 0.625rem;
+    background: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s;
+  }
+  .side-r .tag { left: 1rem; }
+  .side-l .tag { right: 1rem; }
+  .stop.is-on .tag { background: var(--color-marigold); }
+  .world.has-on path:not(.is-on) { opacity: 0.2; }
+
+  .index { border-top: 1px solid rgb(255 255 255 / 0.4); }
+  .index ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .index li + li { border-left: 1px solid rgb(255 255 255 / 0.4); }
+  .index a { display: block; height: 100%; padding: 1.25rem 1.25rem 2rem; color: #fff; text-decoration: none; transition: background-color 0.15s; }
+  .index li:first-child a { padding-left: 0; }
+  .index a:hover, .index a.is-on { background: #1a31bd; }
+  .index li:first-child a:hover, .index li:first-child a.is-on { box-shadow: -2.5rem 0 0 #1a31bd; }
+  .index span { display: block; }
+  .place { font-family: var(--font-serif); font-size: 1.625rem; line-height: 1.1; }
+  .count { margin-top: 0.5rem; font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
+  .legal { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.45; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lines path { animation: draw 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards 0.15s; }
+    @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  }
+  @media (max-width: 1023px) {
+    .top { grid-template-columns: minmax(0, 1fr); padding-top: 2.5rem; }
+    .index ul { grid-template-columns: minmax(0, 1fr); padding-bottom: 1rem; }
+    .index li + li { border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.4); }
+    .index a, .index li:first-child a { padding: 1rem 0; }
+    .index a:hover, .index li:first-child a:hover, .index a.is-on, .index li:first-child a.is-on { background: none; box-shadow: none; }
+  }
+
+  @media (max-width: 639px) {
+    .world { width: 100%; margin-top: 2rem; margin-bottom: 1.25rem; }
+    .dot { width: 0.75rem; height: 0.75rem; border-width: 2px; }
+    .tag { display: none; }
+    .lines path { stroke-width: 0.5; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-world]');
+  if (root) {
+    const parts = [...root.querySelectorAll<HTMLElement | SVGElement>('[data-stop]')];
+    const map = root.querySelector('.world')!;
+    const pick = (slug?: string) => {
+      parts.forEach((p) => p.classList.toggle('is-on', !!slug && p.dataset.stop === slug));
+      map.classList.toggle('has-on', !!slug && slug !== 'australia');
+    };
+    root.querySelectorAll<HTMLElement>('a[data-stop]').forEach((a) => {
+      a.addEventListener('pointerenter', () => pick(a.dataset.stop));
+      a.addEventListener('pointerleave', () => pick());
+      a.addEventListener('focus', () => pick(a.dataset.stop));
+      a.addEventListener('blur', () => pick());
+    });
+  }
+</script>

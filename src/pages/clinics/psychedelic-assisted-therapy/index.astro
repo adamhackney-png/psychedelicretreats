@@ -23,7 +23,7 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
   <Breadcrumbs items={[{ name: 'Clinics', path: '/clinics/ketamine/' }, { name: 'Psychedelic-Assisted Therapy', path: '/clinics/psychedelic-assisted-therapy/' }]} />
 
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <h1 class="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">Psychedelic-Assisted Therapy (Australia)</h1>
+    <h1 class="display">Psychedelic-Assisted Therapy (Australia)</h1>
   </section>
 
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
@@ -35,18 +35,8 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
       <p class="rounded-lg border border-line bg-white p-6 text-sm text-charcoal-soft">Listings coming soon.</p>
     ) : (
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {listings.map((listing, i) => (
-          <ListingCard
-            index={i}
-            slug={listing.id}
-            name={listing.data.name}
-            mode={listing.data.mode}
-            categoryLabel="Psychedelic-assisted therapy"
-            country={listing.data.country}
-            destinationSlug={listing.data.destinationSlug}
-            region={listing.data.region}
-            claimed={listing.data.claimed}
-          />
+        {listings.map((listing) => (
+          <ListingCard listing={listing} categoryLabel="Psychedelic-assisted therapy" />
         ))}
       </div>
     )}

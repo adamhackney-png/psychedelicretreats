@@ -20,6 +20,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       { value: 'netherlands', label: 'Netherlands' },
       { value: 'jamaica', label: 'Jamaica' },
       { value: 'peru', label: 'Peru' },
+      { value: 'oregon', label: 'Oregon, USA' },
       { value: 'costa-rica', label: 'Costa Rica' },
       { value: 'australia', label: 'Australia (domestic)' },
       { value: 'any', label: 'No preference' },

@@ -1,14 +1,17 @@
 ---
-import { listingImages } from '../../lib/images';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CategoryTile from '../../components/CategoryTile.astro';
-import ListingCard from '../../components/ListingCard.astro';
-import FindOperator from '../../components/FindOperator.astro';
-import ListingStrip from '../../components/ListingStrip.astro';
+import ListingRow from '../../components/ListingRow.astro';
+import Marks from '../../components/Marks.astro';
+import Plate from '../../components/Plate.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
-import { RETREAT_CATEGORIES, CATEGORY_META, isRetreatCategory } from '../../lib/site';
+import { RETREAT_CATEGORIES, isRetreatCategory } from '../../lib/site';
+import { CATEGORY_FIELD, FIELDS } from '../../lib/pattern';
+import { CHECKS } from '../../lib/checks';
+import { listingFacts } from '../../lib/listing-facts';
+import { project } from '../../lib/plates';
 import { itemListJsonLd } from '../../lib/seo';
 import { getPageMeta } from '../../lib/page-meta';
 const pageMeta = await getPageMeta('retreats');
@@ -17,13 +20,26 @@ const allListings = await getCollection(
   'listings',
   (entry) => entry.data.mode === 'standard' && entry.data.categories.some(isRetreatCategory),
 );
-const listings = allListings.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const listings = allListings.sort((a, b) => b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf() || a.id.localeCompare(b.id));
 
 // Only offer filter options that have at least one listing behind them.
 const filterCategories = RETREAT_CATEGORIES.filter((cat) =>
   listings.some((l) => l.data.categories.includes(cat.slug)),
 ).map((cat) => ({ ...cat, count: listings.filter((l) => l.data.categories.includes(cat.slug)).length }));
 const countries = [...new Set(listings.map((l) => l.data.country))].sort((a, b) => a.localeCompare(b));
+
+// One plate per country for the side map, biggest first, with a pin for every retreat we can place.
+const plates = countries
+  .map((country) => {
+    const here = listings.filter((l) => l.data.country === country);
+    const plate = listingFacts(here[0]).plate;
+    const items = here.flatMap((l) => {
+      const f = listingFacts(l);
+      return f.place ? [{ id: l.id, ...project(plate, f.place) }] : [];
+    });
+    return { country, plate, items, count: here.length };
+  })
+  .sort((a, b) => b.count - a.count);
 
 const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/listing/${l.id}/` })));
 ---
@@ -35,138 +51,200 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
 >
   <Breadcrumbs items={[{ name: 'Retreats', path: '/retreats/' }]} />
 
-  <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <h1 class="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">Retreats directory</h1>
-    <p class="mt-3 max-w-2xl text-charcoal-soft">
+  <section class="wrap pb-10">
+    <h1 class="display">Retreats directory</h1>
+    <p class="mt-5 max-w-[44rem] text-[1.125rem] leading-relaxed">
       We only list retreats whose operators state that they run legally in the host country. We catalogue what
       operators publicly say about legality, screening, and safety, and we haven't independently verified it — see
       each listing's vetting checklist before you book, and always check for yourself.
     </p>
   </section>
 
-  <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <ListingStrip listings={listings} />
-  </section>
-
-  <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <FindOperator listingsAnchor="listings" />
-  </section>
-
-  <section class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 lg:px-10">
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3">
-      {RETREAT_CATEGORIES.map((cat) => (
-        <CategoryTile slug={cat.slug} href={`/retreats/${cat.slug}/`} label={cat.label} description={cat.description} headingLevel="h2" />
-      ))}
-    </div>
-  </section>
-
-  <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-12 sm:px-6 lg:px-10">
-    <div class="flex flex-wrap items-baseline justify-between gap-3">
-      <h2 class="text-2xl font-medium">All retreat listings</h2>
-      <p class="text-sm text-charcoal-soft" aria-live="polite">
-        Showing <span data-listing-count>{listings.length}</span> of {listings.length}
-      </p>
-    </div>
-
-    <div class="mt-5 flex flex-wrap items-center gap-2" data-listing-filters hidden>
-      <span class="sr-only" id="category-filter-label">Filter by type</span>
-      <div class="flex flex-wrap gap-2" role="group" aria-labelledby="category-filter-label">
-        <button type="button" data-category="all" aria-pressed="true" class="filter-chip">All</button>
+  <section id="listings" class="wrap pb-16">
+    <h2 class="sr-only">All retreat listings</h2>
+    <div class="filters" data-listing-filters hidden>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by type">
+        <button type="button" data-category="all" aria-pressed="true" class="chip">All types</button>
         {filterCategories.map((cat) => (
-          <button type="button" data-category={cat.slug} aria-pressed="false" class="filter-chip">
-            {cat.label.replace(/ Retreats$/, '').replace(' Plant Medicines', '')} <span class="opacity-60">({cat.count})</span>
+          <button type="button" data-category={cat.slug} aria-pressed="false" class="chip">
+            <i style={`background:${FIELDS[CATEGORY_FIELD[cat.slug]].bg}`} aria-hidden="true"></i>
+            {cat.label.replace(/ Retreats$/, '').replace(' Plant Medicines', '')} <span class="n">{cat.count}</span>
           </button>
         ))}
       </div>
-      <label class="ml-auto flex items-center gap-2 text-sm text-charcoal-soft">
-        Country
-        <select data-country class="rounded-md border border-line bg-white px-3 py-2 text-sm text-charcoal">
-          <option value="all">All countries</option>
-          {countries.map((c) => <option value={c}>{c}</option>)}
-        </select>
-      </label>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <label>
+          Country
+          <select data-country>
+            <option value="all">All countries</option>
+            {countries.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label>
+          Sort by
+          <select data-sort>
+            <option value="updated">Recently updated</option>
+            <option value="stated">Most details found</option>
+            <option value="length">Shortest first</option>
+          </select>
+        </label>
+        <p class="ml-auto" aria-live="polite"><span data-listing-count>{listings.length}</span> of {listings.length} retreats</p>
+      </div>
     </div>
 
-    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {listings.map((listing, i) => (
-        <div class="contents" data-listing data-categories={listing.data.categories.join(' ')} data-country={listing.data.country}>
-          <ListingCard
-            index={i}
-            slug={listing.id}
-            name={listing.data.name}
-            mode={listing.data.mode}
-            categoryLabel={CATEGORY_META[listing.data.categories[0]]?.label ?? listing.data.categories[0]}
-            country={listing.data.country}
-            destinationSlug={listing.data.destinationSlug}
-            region={listing.data.region}
-            priceBandAUD={listing.data.priceBandAUD}
-            durationDays={listing.data.durationDays}
-            featuredTier={listing.data.featuredTier}
-            claimed={listing.data.claimed}
-            image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
-          />
-        </div>
-      ))}
+    <div class="split">
+      <div>
+        <p class="key"><Marks vetting={{ legalJurisdiction: 'stated', medicalScreening: 'stated', facilitatorExperience: 'stated', emergencyProtocol: 'stated', independentReviews: 'unverified', pricingDisclosed: 'unverified' }} /> <span>Six details we look for: {CHECKS.map((c) => c.short.toLowerCase()).join(', ')}. Solid means we found it, open means we couldn't.</span></p>
+        <ul class="border-t-2 border-ink" data-listing-list>
+          {listings.map((listing) => <ListingRow listing={listing} />)}
+        </ul>
+        <p class="mt-8" data-listing-empty hidden>
+          No listings match those filters yet. <button type="button" data-listing-reset class="more cursor-pointer">Clear filters</button>
+        </p>
+      </div>
+      <aside class="side" aria-hidden="true" data-listing-map>
+        {plates.map((p) => (
+          <div class="map-plate" data-plate-country={p.country}>
+            <Plate plate={p.plate} color="cobalt">
+              {p.items.map((l) => <span class="pin" data-pin={l.id} style={`left:${l.x}%;top:${l.y}%`}></span>)}
+            </Plate>
+            <p><span class="font-serif text-[1.375rem]">{p.country}</span> <span class="text-charcoal-soft" data-plate-count></span></p>
+          </div>
+        ))}
+      </aside>
     </div>
-    <p class="mt-8 text-charcoal-soft" data-listing-empty hidden>
-      No listings match those filters yet. <button type="button" data-listing-reset class="text-forest-600 underline">Clear filters</button>
-    </p>
   </section>
 
-  <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+  <section class="wrap pb-16 md:pb-24">
+    <h2 class="section-title">Browse by type</h2>
+    <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3">
+      {RETREAT_CATEGORIES.map((cat) => (
+        <CategoryTile slug={cat.slug} href={`/retreats/${cat.slug}/`} label={cat.label} description={cat.description} />
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap">
     <NewsletterSignup source="retreats-index" preview />
   </section>
 </BaseLayout>
 
 <style>
-  .filter-chip {
-    border: 1px solid var(--color-line, #ddd);
-    border-radius: 9999px;
-    padding: 0.4rem 0.9rem;
-    font-size: 0.875rem;
-    background: white;
+  .filters { display: grid; gap: 1.25rem; padding-bottom: 1.5rem; }
+  .filters[hidden] { display: none; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-ink);
+    background: #fff;
+    font-weight: 600;
+    font-size: 0.9375rem;
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
   }
-  .filter-chip[aria-pressed='true'] {
-    background: var(--color-forest-700, #24452f);
-    border-color: var(--color-forest-700, #24452f);
-    color: white;
+  .chip i { width: 0.75rem; height: 0.75rem; }
+  .chip .n { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .chip:hover { background: var(--color-cream-dark); }
+  .chip[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); }
+  label { display: flex; align-items: center; gap: 0.625rem; }
+  select { min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--color-ink); background: #fff; font-size: 0.9375rem; }
+  .key { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.75rem 0 1.25rem; font-size: 0.9375rem; color: var(--color-charcoal-soft); }
+  .key :global(.marks) { flex: none; color: var(--color-ink); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 3rem; }
+  .side { position: sticky; top: 6.5rem; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; padding-top: 0.75rem; }
+  .side.is-one { grid-template-columns: 1fr; }
+  .map-plate p { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.3; }
+  .map-plate:first-child { grid-column: 1 / -1; }
+  .pin {
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    translate: -50% -50%;
+    background: var(--color-marigold);
+    border: 2px solid var(--color-ink);
+  }
+  .pin.is-on { z-index: 2; width: 1.5rem; height: 1.5rem; border-width: 4px; background: #fff; }
+  @media (max-width: 1099px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .side { display: none; }
   }
 </style>
 
 <script>
   // Progressive enhancement: without JS every listing shows and the filter bar stays hidden.
   const bar = document.querySelector<HTMLElement>('[data-listing-filters]');
-  if (bar) {
+  const list = document.querySelector<HTMLElement>('[data-listing-list]');
+  if (bar && list) {
     bar.hidden = false;
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-listing]')];
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-listing]')];
     const chips = [...bar.querySelectorAll<HTMLButtonElement>('[data-category]')];
     const countrySelect = bar.querySelector<HTMLSelectElement>('[data-country]')!;
+    const sortSelect = bar.querySelector<HTMLSelectElement>('[data-sort]')!;
     const countEl = document.querySelector('[data-listing-count]')!;
     const emptyEl = document.querySelector<HTMLElement>('[data-listing-empty]')!;
-    let category = 'all';
+    const map = document.querySelector<HTMLElement>('[data-listing-map]')!;
+    const plates = [...map.querySelectorAll<HTMLElement>('[data-plate-country]')];
+    const pins = new Map([...map.querySelectorAll<HTMLElement>('[data-pin]')].map((p) => [p.dataset.pin!, p]));
+
+    const params = new URLSearchParams(location.search);
+    let category = chips.some((c) => c.dataset.category === params.get('type')) ? params.get('type')! : 'all';
+    if ([...countrySelect.options].some((o) => o.value === params.get('country'))) countrySelect.value = params.get('country')!;
+
+    const SORTS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      updated: (a, b) => Number(b.dataset.updated) - Number(a.dataset.updated),
+      stated: (a, b) => Number(b.dataset.stated) - Number(a.dataset.stated),
+      length: (a, b) => (Number(a.dataset.durationDays) || 999) - (Number(b.dataset.durationDays) || 999),
+    };
 
     const apply = () => {
       const country = countrySelect.value;
-      let shown = 0;
-      for (const card of cards) {
+      const shown = new Set<string>();
+      const perCountry: Record<string, number> = {};
+      for (const row of rows) {
         const matches =
-          (category === 'all' || card.dataset.categories!.split(' ').includes(category)) &&
-          (country === 'all' || card.dataset.country === country);
-        card.style.display = matches ? '' : 'none';
-        if (matches) shown++;
+          (category === 'all' || row.dataset.categories!.split(' ').includes(category)) &&
+          (country === 'all' || row.dataset.country === country);
+        row.classList.toggle('hidden', !matches);
+        if (matches) {
+          shown.add(row.dataset.listing!);
+          perCountry[row.dataset.country!] = (perCountry[row.dataset.country!] ?? 0) + 1;
+        }
       }
-      countEl.textContent = String(shown);
-      emptyEl.hidden = shown > 0;
+      countEl.textContent = String(shown.size);
+      emptyEl.hidden = shown.size > 0;
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.category === category)));
+      pins.forEach((pin, id) => { pin.hidden = !shown.has(id); });
+      plates.forEach((p) => {
+        const n = perCountry[p.dataset.plateCountry!] ?? 0;
+        p.hidden = n === 0;
+        p.querySelector('[data-plate-count]')!.textContent = String(n);
+      });
+      map.classList.toggle('is-one', Object.keys(perCountry).length === 1);
+      const q = new URLSearchParams();
+      if (category !== 'all') q.set('type', category);
+      if (country !== 'all') q.set('country', country);
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
     };
 
     chips.forEach((chip) => chip.addEventListener('click', () => { category = chip.dataset.category!; apply(); }));
     countrySelect.addEventListener('change', apply);
+    sortSelect.addEventListener('change', () => list.append(...rows.sort(SORTS[sortSelect.value])));
     document.querySelector('[data-listing-reset]')?.addEventListener('click', () => {
       category = 'all';
       countrySelect.value = 'all';
       apply();
     });
+    rows.forEach((row) => {
+      const pin = pins.get(row.dataset.listing!);
+      if (!pin) return;
+      row.addEventListener('pointerenter', () => pin.classList.add('is-on'));
+      row.addEventListener('pointerleave', () => pin.classList.remove('is-on'));
+      row.addEventListener('focusin', () => pin.classList.add('is-on'));
+      row.addEventListener('focusout', () => pin.classList.remove('is-on'));
+    });
+    apply();
   }
 </script>
