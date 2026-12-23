@@ -1,0 +1,380 @@
+---
+/**
+ * The directory list used by /retreats/ and every category page: filters, A$ price sort, a map whose
+ * markers narrow the list, and a side-by-side comparison of up to three retreats.
+ * Without JavaScript every retreat shows and the controls stay hidden.
+ */
+import type { CollectionEntry } from 'astro:content';
+import ListingRow from './ListingRow.astro';
+import Marks from './Marks.astro';
+import Plate from './Plate.astro';
+import { RETREAT_CATEGORIES } from '../lib/site';
+import { CATEGORY_FIELD, FIELDS } from '../lib/pattern';
+import { CHECKS } from '../lib/checks';
+import { byDefault, listingFacts } from '../lib/listing-facts';
+import { project } from '../lib/plates';
+
+interface Props {
+  listings: CollectionEntry<'listings'>[];
+  /** Show the retreat-type buttons (off on a page that is already one type). */
+  types?: boolean;
+}
+const listings = [...Astro.props.listings].sort(byDefault);
+const { types = false } = Astro.props;
+
+const categories = RETREAT_CATEGORIES.map((c) => ({ ...c, count: listings.filter((l) => l.data.categories.includes(c.slug)).length })).filter((c) => c.count > 0);
+const countries = [...new Set(listings.map((l) => l.data.country))].sort((a, b) => a.localeCompare(b));
+
+const AREA: Record<string, string> = { NSW: 'New South Wales', Victoria: 'Victoria', Oregon: 'Portland, Salem and Eugene' };
+/** "Calca, Cusco, Peru" and "Pisac, Cusco, Peru" become "Cusco region"; one or two towns keep their names. */
+function areaName(areas: string[]) {
+  const parts = [...new Set(areas)].map((a) => a.split(', '));
+  const towns = [...new Set(parts.map((p) => p[0]))];
+  if (towns.length <= 2) return towns.join(' and ');
+  const regions = [...new Set(parts.map((p) => p.at(-2)!))];
+  return regions.length === 1 && parts[0].length > 2 ? AREA[regions[0]] ?? `the ${regions[0]} region` : `${towns[0]} area`;
+}
+
+// One map per country, biggest first. Retreats too close together to tell apart share a numbered marker.
+const plates = countries
+  .map((country) => {
+    const here = listings.filter((l) => l.data.country === country);
+    const plate = listingFacts(here[0]).plate;
+    const spots: { x: number; y: number; ids: string[]; areas: string[] }[] = [];
+    for (const l of here) {
+      const place = listingFacts(l).place;
+      if (!place) continue;
+      const p = project(plate, place);
+      const near = spots.find((s) => Math.hypot(s.x - p.x, (s.y - p.y) * 0.75) < 13);
+      if (near) {
+        near.ids.push(l.id);
+        near.areas.push(l.data.mapArea!);
+      } else spots.push({ ...p, ids: [l.id], areas: [l.data.mapArea!] });
+    }
+    return { country, name: country === 'United States' ? 'Oregon, USA' : country, plate, spots: spots.map((s) => ({ ...s, name: areaName(s.areas) })), count: here.length };
+  })
+  .sort((a, b) => b.count - a.count);
+
+const compare = Object.fromEntries(
+  listings.map((l) => {
+    const f = listingFacts(l);
+    return [l.id, {
+      name: l.data.name,
+      href: f.href,
+      facts: [
+        f.priceFull ?? 'Not found',
+        f.duration ?? 'Not listed',
+        f.location,
+        l.data.groupSizeMax ? `${l.data.groupSizeMax} people` : 'Not listed',
+        l.data.languages.join(', '),
+        l.data.availability?.status === 'site-offline' ? 'Their website is offline' : l.data.availability?.note ?? "See the operator's site",
+      ],
+      checks: CHECKS.map((c) => l.data.vetting[c.key] === 'stated'),
+    }];
+  }),
+);
+const FACTS = ['Lowest price', 'Length', 'Where', 'Largest group', 'Languages', 'Dates'];
+const example = { legalJurisdiction: 'stated', medicalScreening: 'stated', facilitatorExperience: 'stated', emergencyProtocol: 'stated', independentReviews: 'unverified', pricingDisclosed: 'unverified' } as const;
+---
+
+<div class="retreat-list" data-retreat-list>
+  <div class="filters" data-filters hidden>
+    {types && (
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by type">
+        <button type="button" data-category="all" aria-pressed="true" class="chip">All types</button>
+        {categories.map((cat) => (
+          <button type="button" data-category={cat.slug} aria-pressed="false" class="chip">
+            <i style={`background:${FIELDS[CATEGORY_FIELD[cat.slug]].bg}`} aria-hidden="true"></i>
+            {cat.label.replace(/ Retreats$/, '').replace(' Plant Medicines', '')} <span class="n">{cat.count}</span>
+          </button>
+        ))}
+      </div>
+    )}
+    <div class="selects">
+      {countries.length > 1 && (
+        <label>Country
+          <select data-country>
+            <option value="all">All countries</option>
+            {countries.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
+      )}
+      <label>Price
+        <select data-price>
+          <option value="">Any price</option>
+          {[1500, 3000, 6000, 10000].map((n) => <option value={n}>Under A${n.toLocaleString('en-AU')}</option>)}
+        </select>
+      </label>
+      <label>Length
+        <select data-length>
+          <option value="">Any length</option>
+          <option value="0-4">Up to 4 days</option>
+          <option value="5-8">5 to 8 days</option>
+          <option value="9-999">9 days or more</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select data-sort>
+          <option value="default">Last updated</option>
+          <option value="price">Lowest price</option>
+          <option value="stated">Most details found</option>
+          <option value="length">Shortest first</option>
+        </select>
+      </label>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <p aria-live="polite"><strong><span data-count>{listings.length}</span> of {listings.length} retreats</strong><span data-unpriced></span></p>
+      <button type="button" class="more" data-reset hidden>Clear filters</button>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <p class="key"><Marks vetting={example} /> <span>Six details we look for on each operator's site. Square: we found it. Triangle: we couldn't. It isn't a safety rating.</span></p>
+      <ul class="border-t-2 border-ink" data-rows>
+        {listings.map((listing) => <ListingRow listing={listing} compare />)}
+      </ul>
+      <p class="mt-8" data-empty hidden>No retreats match all of those. Try a higher price or another country.</p>
+      <p class="mt-5 text-[0.9375rem] text-charcoal-soft">Prices are each operator's lowest published price, converted to Australian dollars when this page was last built. Flights aren't included. Check the price before you book.</p>
+    </div>
+    <aside class="side" data-map hidden aria-label="Map of these retreats">
+      {plates.map((p) => (
+        <div class="map-plate" data-plate-country={p.country}>
+          <Plate plate={p.plate} color="cobalt">
+            {p.spots.map((s) => (
+              <button type="button" class="pin" data-pin={s.ids.join(' ')} data-name={s.name} aria-pressed="false" title={s.name} style={`left:${s.x}%;top:${s.y}%`}>
+                <span data-n>{s.ids.length}</span><span class="sr-only"> near {s.name}</span>
+              </button>
+            ))}
+          </Plate>
+          <p><span class="font-serif text-[1.375rem]">{p.name}</span> <span class="text-charcoal-soft" data-plate-count></span></p>
+        </div>
+      ))}
+      <p class="hint">Choose a marker to see only the retreats near it.</p>
+    </aside>
+  </div>
+
+  <div class="tray" data-tray hidden>
+    <div class="wrap flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
+      <p class="min-w-0 flex-1" aria-live="polite" data-tray-text></p>
+      <button type="button" class="more on-dark" data-tray-clear>Clear</button>
+      <button type="button" class="tray-go" data-tray-go>Compare</button>
+    </div>
+  </div>
+
+  <dialog data-dialog aria-labelledby="compare-heading">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="compare-heading" class="text-3xl">Side by side</h2>
+      <button type="button" class="chip" data-close>Close</button>
+    </div>
+    <div class="scroller" tabindex="0" role="region" aria-labelledby="compare-heading"><table data-table></table></div>
+    <p class="mt-4 text-[0.9375rem] text-charcoal-soft">"Stated" means the operator says so publicly. We haven't verified it, and "Not found" doesn't mean they don't have it: ask them.</p>
+  </dialog>
+  <script is:inline type="application/json" data-compare-data set:html={JSON.stringify({ retreats: compare, facts: FACTS, checks: CHECKS.map((c) => c.short) }).replace(/</g, '\\u003c')} />
+</div>
+
+<style>
+  .filters { display: grid; gap: 1rem; padding-bottom: 1.25rem; }
+  .filters[hidden], .side[hidden], .tray[hidden] { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--color-ink); background: #fff; font-weight: 600; font-size: 0.9375rem; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .chip i { width: 0.75rem; height: 0.75rem; }
+  .chip .n { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .chip:hover { background: var(--color-cream-dark); }
+  .chip[aria-pressed='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .selects { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+  .selects label { display: grid; gap: 0.25rem; font-size: 0.9375rem; font-weight: 600; }
+  select { min-height: 2.75rem; min-width: 10rem; padding: 0 0.75rem; border: 1px solid var(--color-ink); background: #fff; font-size: 1rem; font-weight: 400; }
+  .more { cursor: pointer; }
+  .key { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0 1rem; font-size: 0.9375rem; color: var(--color-charcoal-soft); }
+  .key :global(.marks) { flex: none; color: var(--color-ink); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.5rem; }
+  .side { position: sticky; top: 6.5rem; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-top: 0.5rem; }
+  .side.is-one { grid-template-columns: 1fr; }
+  .map-plate p { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.3; }
+  .map-plate:first-child, .hint { grid-column: 1 / -1; }
+  .hint { font-size: 0.9375rem; color: var(--color-charcoal-soft); }
+  .pin { position: absolute; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; translate: -50% -50%; background: var(--color-marigold); border: 2px solid var(--color-ink); color: var(--color-ink); font-size: 0.875rem; font-weight: 600; line-height: 1; cursor: pointer; }
+  .pin[hidden] { display: none; }
+  .pin:hover, .pin.is-on { z-index: 2; background: #fff; }
+  .pin[aria-pressed='true'] { background: var(--color-ink); color: #fff; border-color: #fff; }
+  .tray { position: fixed; inset: auto 0 0; z-index: 40; background: var(--color-ink); color: var(--color-paper); }
+  .on-dark { color: var(--color-paper); }
+  .tray-go { min-height: 2.75rem; padding: 0 1.25rem; background: var(--color-marigold); color: var(--color-ink); font-weight: 600; cursor: pointer; }
+  .tray-go:disabled { opacity: 0.55; cursor: default; }
+  dialog { width: min(64rem, calc(100vw - 2rem)); max-height: 90vh; margin: auto; padding: 1.5rem; border: 2px solid var(--color-ink); background: var(--color-paper); color: var(--color-ink); overflow: auto; }
+  dialog::backdrop { background: rgb(13 13 13 / 0.6); }
+  .scroller { margin-top: 1.25rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.4; }
+  table :global(th), table :global(td) { min-width: 9rem; padding: 0.625rem 1rem 0.625rem 0; border-top: 1px solid var(--color-ink); text-align: left; vertical-align: top; }
+  table :global(tbody th) { min-width: 7.5rem; width: 11rem; font-weight: 400; color: var(--color-charcoal-soft); }
+  table :global(thead th) { border-top: 0; font-family: var(--font-serif); font-weight: 400; font-size: 1.375rem; line-height: 1.1; }
+  table :global(.gap) { color: var(--color-tomato); font-weight: 600; }
+  @media (max-width: 1099px) {
+    .split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    /* Small screens: the map only appears once one country is chosen, above its retreats. */
+    .side { display: none; }
+    .side.is-one { display: grid; position: static; order: -1; max-width: 32rem; }
+    .pin { width: 2.25rem; height: 2.25rem; }
+  }
+  @media (max-width: 639px) {
+    .selects { display: grid; grid-template-columns: 1fr 1fr; }
+    select { width: 100%; min-width: 0; }
+    dialog { padding: 1rem; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-retreat-list]');
+  if (root) {
+    const one = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const all = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const list = one('[data-rows]');
+    const rows = all('[data-listing]');
+    const chips = all<HTMLButtonElement>('[data-category]');
+    const country = root.querySelector<HTMLSelectElement>('select[data-country]');
+    const price = one<HTMLSelectElement>('select[data-price]');
+    const length = one<HTMLSelectElement>('select[data-length]');
+    const sort = one<HTMLSelectElement>('select[data-sort]');
+    const map = one('[data-map]');
+    const pins = all<HTMLButtonElement>('[data-pin]');
+    const plates = all('[data-plate-country]');
+    const selects: [string, HTMLSelectElement | null][] = [['country', country], ['price', price], ['length', length], ['sort', sort]];
+    one('[data-filters]').hidden = false;
+    map.hidden = false;
+
+    let category = 'all';
+    let pin: HTMLButtonElement | undefined;
+    const params = new URLSearchParams(location.search);
+    if (chips.some((c) => c.dataset.category === params.get('type'))) category = params.get('type')!;
+    for (const [key, el] of selects) if (el && [...el.options].some((o) => o.value === params.get(key))) el.value = params.get(key)!;
+
+    const num = (el: HTMLElement, key: string) => Number(el.dataset[key]) || Infinity;
+    const SORTS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      default: () => 0,
+      price: (a, b) => (num(a, 'aud') === num(b, 'aud') ? 0 : num(a, 'aud') - num(b, 'aud')),
+      stated: (a, b) => Number(b.dataset.stated) - Number(a.dataset.stated),
+      length: (a, b) => (num(a, 'durationDays') === num(b, 'durationDays') ? 0 : num(a, 'durationDays') - num(b, 'durationDays')),
+    };
+
+    const apply = () => {
+      const place = country?.value ?? 'all';
+      const max = Number(price.value) || 0;
+      const [from, to] = length.value ? length.value.split('-').map(Number) : [];
+      const near = pin?.dataset.pin!.split(' ');
+      const shown = new Set<string>();
+      const perCountry: Record<string, number> = {};
+      let unpriced = 0;
+      for (const row of rows) {
+        const days = Number(row.dataset.durationDays);
+        let ok =
+          (category === 'all' || row.dataset.categories!.split(' ').includes(category)) &&
+          (place === 'all' || row.dataset.country === place) &&
+          (to === undefined || (days >= from && days <= to && days > 0)) &&
+          (!near || near.includes(row.dataset.listing!));
+        if (ok && max) {
+          if (!row.dataset.aud) unpriced += 1;
+          ok = !!row.dataset.aud && Number(row.dataset.aud) < max;
+        }
+        row.classList.toggle('hidden', !ok);
+        if (ok) {
+          shown.add(row.dataset.listing!);
+          perCountry[row.dataset.country!] = (perCountry[row.dataset.country!] ?? 0) + 1;
+        }
+      }
+      one('[data-count]').textContent = String(shown.size);
+      one('[data-unpriced]').textContent = (pin ? ` near ${pin.dataset.name}` : '') + (unpriced ? `. ${unpriced} more ${unpriced === 1 ? "doesn't" : "don't"} publish a price.` : '');
+      one('[data-empty]').hidden = shown.size > 0;
+      one('[data-reset]').hidden = category === 'all' && place === 'all' && !max && !length.value && !pin;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.category === category)));
+      pins.forEach((p) => {
+        const n = p.dataset.pin!.split(' ').filter((id) => shown.has(id)).length;
+        p.hidden = n === 0;
+        p.setAttribute('aria-pressed', String(p === pin));
+        p.querySelector('[data-n]')!.textContent = String(n);
+      });
+      plates.forEach((p) => {
+        const n = perCountry[p.dataset.plateCountry!] ?? 0;
+        p.hidden = n === 0;
+        p.querySelector('[data-plate-count]')!.textContent = String(n);
+      });
+      map.classList.toggle('is-one', Object.keys(perCountry).length === 1);
+      map.hidden = shown.size === 0;
+      const q = new URLSearchParams();
+      if (category !== 'all') q.set('type', category);
+      for (const [key, el] of selects) if (el && el.selectedIndex > 0) q.set(key, el.value);
+      history.replaceState(null, '', (q.size ? `?${q}` : location.pathname) + location.hash);
+    };
+    const reorder = () => list.append(...[...rows].sort(SORTS[sort.value]));
+
+    chips.forEach((c) => c.addEventListener('click', () => { category = c.dataset.category!; pin = undefined; apply(); }));
+    [country, price, length].forEach((el) => el?.addEventListener('change', () => { pin = undefined; apply(); }));
+    sort.addEventListener('change', () => { reorder(); apply(); });
+    one('[data-reset]').addEventListener('click', () => {
+      category = 'all';
+      pin = undefined;
+      [country, price, length].forEach((el) => { if (el) el.selectedIndex = 0; });
+      apply();
+    });
+    pins.forEach((p) => p.addEventListener('click', () => { pin = pin === p ? undefined : p; apply(); }));
+    rows.forEach((row) => {
+      const p = pins.find((x) => x.dataset.pin!.split(' ').includes(row.dataset.listing!));
+      const mark = (on: boolean) => () => p?.classList.toggle('is-on', on);
+      row.addEventListener('pointerenter', mark(true));
+      row.addEventListener('pointerleave', mark(false));
+      row.addEventListener('focusin', mark(true));
+      row.addEventListener('focusout', mark(false));
+    });
+
+    // Comparison: tick up to three retreats, then see them in one table.
+    interface Entry { name: string; href: string; facts: string[]; checks: boolean[] }
+    const data: { retreats: Record<string, Entry>; facts: string[]; checks: string[] } = JSON.parse(one('[data-compare-data]').textContent!);
+    const boxes = all<HTMLInputElement>('[data-compare]');
+    const dialog = one<HTMLDialogElement>('[data-dialog]');
+    const picked = () => boxes.filter((b) => b.checked).map((b) => data.retreats[b.dataset.compare!]);
+    const updateTray = () => {
+      const p = picked();
+      one('[data-tray]').hidden = p.length === 0;
+      one('[data-tray-text]').textContent = p.map((e) => e.name).join(', ') + (p.length === 1 ? '. Tick one or two more to compare.' : '');
+      one<HTMLButtonElement>('[data-tray-go]').disabled = p.length < 2;
+      boxes.forEach((b) => { b.disabled = !b.checked && p.length >= 3; });
+    };
+    boxes.forEach((b) => { b.checked = false; b.addEventListener('change', updateTray); });
+    one('[data-tray-clear]').addEventListener('click', () => { boxes.forEach((b) => { b.checked = false; }); updateTray(); });
+    one('[data-close]').addEventListener('click', () => dialog.close());
+    one('[data-tray-go]').addEventListener('click', () => {
+      const p = picked();
+      const table = one<HTMLTableElement>('[data-table]');
+      table.replaceChildren();
+      const head = table.createTHead().insertRow();
+      head.append(document.createElement('td'));
+      for (const e of p) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        const a = document.createElement('a');
+        a.href = e.href;
+        a.textContent = e.name;
+        th.append(a);
+        head.append(th);
+      }
+      const body = table.createTBody();
+      const add = (label: string, cells: string[]) => {
+        const tr = body.insertRow();
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = label;
+        tr.append(th);
+        for (const text of cells) {
+          const td = tr.insertCell();
+          td.textContent = text;
+          if (text === 'Not found') td.className = 'gap';
+        }
+      };
+      data.facts.forEach((label, i) => add(label, p.map((e) => e.facts[i])));
+      data.checks.forEach((label, i) => add(label, p.map((e) => (e.checks[i] ? 'Stated' : 'Not found'))));
+      dialog.showModal();
+    });
+
+    reorder();
+    apply();
+  }
+</script>

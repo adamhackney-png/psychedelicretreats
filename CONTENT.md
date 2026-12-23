@@ -53,7 +53,10 @@ as JSX comments, or omit the field entirely until it's verified.
 | `destinationSlug` | string | yes | Must match a slug in `src/content/destinations/` for the destination page to link back (or `australia` for domestic listings — no destination page required for that one to exist yet). |
 | `country` | string | yes | Display country. |
 | `region` | string | no | City/region shown alongside country. |
-| `priceBandAUD` | enum | no | One of `under3k`, `3k-6k`, `6k-10k`, `10kplus`. **Omit for neutral-mode listings** (rule 3). Omit entirely rather than guess if you don't have a sourced AUD figure — see cost guide TODO-ADAM pattern in existing listings. |
+| `priceFrom` | string | no | The operator's lowest published price in their own currency, with what it buys: `US$1,850 for 7 days`. **Omit for neutral-mode listings** (rule 3). It must also appear in the listing body with its source. |
+| `priceAmount` | number | no | The same price as a number, including any compulsory extra (tax, truffles, ceremony). Drives the A$ figure, price filter, quiz and destination cost tables. |
+| `priceCurrency` | `AUD` \| `USD` \| `EUR` | no | Currency of `priceAmount`. If the operator only writes "$", use `USD` and add "currency not named" to `priceFrom`. |
+| `availability` | object | no | Only when there is nothing to book, or the operator's website is down. `status`: `none-listed` (no upcoming dates), `site-offline` (their own site can't be reached; stays in the lists and doesn't mean they have closed) or `ended` (operator says it has stopped; leaves every list and count, page stays). `note`: one plain sentence. `checked`: date you looked. Remove it when dates return. |
 | `durationDays` | positive integer | no | Typical retreat length. |
 | `languages` | array of string | no | Defaults to `["English"]`. |
 | `groupSizeMax` | positive integer | no | |
@@ -65,7 +68,7 @@ as JSX comments, or omit the field entirely until it's verified.
 | `featuredTier` | `"featured"` \| `"premium"` | no | Only set once the operator is actually paying for that tier (see `/for-operators/`). |
 | `vetting` | object, all required | yes | Six fields, each `"stated"` or `"unverified"`: `legalJurisdiction`, `medicalScreening`, `facilitatorExperience`, `emergencyProtocol`, `independentReviews`, `pricingDisclosed`. Mark `"stated"` only if the operator's own public materials clearly say so — otherwise `"unverified"`. When in doubt, `"unverified"`. |
 | `sourceUrls` | array of URL, min 1 | yes | Direct links to the specific pages you sourced facts from, not just the homepage. |
-| `images` | array of string or `{ src, alt }` | no | Defaults `[]`. Leave empty unless you have permission to use the photos. Follow **PHOTOS.md** for which photo goes first, gallery choices, file prep and the permissions log. Empty shows the colour-block placeholder (neutral mode: a small logo at most). |
+| `images` | array of string or `{ src, alt }` | no | Defaults `[]`. Leave empty unless you have permission to use the photos. Follow **PHOTOS.md** for which photo goes first, gallery choices, file prep and the permissions log. Empty shows a map of the country with the retreat's town marked (add the town to `src/data/places.json` if its `mapArea` isn't there yet; without it the map has no marker) (neutral mode: a small logo at most). |
 | `photoCredit` | string | no | Optional credit shown under the gallery. Leave it out unless the operator asks to be credited. |
 | `summary` | string, ≤200 chars | yes | One or two factual sentences — this is the meta description and card summary. |
 | `publishedAt` | date | yes | `YYYY-MM-DD`. |

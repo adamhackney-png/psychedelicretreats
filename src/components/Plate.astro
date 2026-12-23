@@ -1,0 +1,74 @@
+---
+/**
+ * A map plate: the country drawn in squares and triangles, with one or more retreats marked.
+ * This is what a listing shows until its operator gives us photos. Pass `label` where the map is
+ * content; without it the plate is decorative.
+ */
+import { FIELDS, type FieldColor } from '../lib/pattern';
+import { project, type LatLon, type PlateKey } from '../lib/plates';
+
+interface Props {
+  plate: PlateKey;
+  color: FieldColor;
+  points?: (LatLon | undefined)[];
+  /** Survey lines through the point; for plates with a single place. */
+  cross?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const { plate, color, points = [], cross = false, label, class: className } = Astro.props;
+const field = FIELDS[color];
+const spots = points.filter((p): p is LatLon => !!p).map((p) => project(plate, p));
+---
+
+<span
+  class:list={['plate', `ink-${field.ink}`, className]}
+  style={`background-color:${field.bg};background-image:url(/plates/${plate}-${field.ink}.svg)`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label || Astro.slots.has('default') ? undefined : 'true'}
+>
+  {cross && spots[0] && (
+    <>
+      <span class="line-x" style={`top:${spots[0].y}%`} />
+      <span class="line-y" style={`left:${spots[0].x}%`} />
+    </>
+  )}
+  {spots.map((s) => <span class="spot" style={`left:${s.x}%;top:${s.y}%`} />)}
+  <slot />
+</span>
+
+<style>
+  .plate {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background-size: 100% 100%;
+    container-type: inline-size;
+    --mark: #0d0d0d;
+    --halo: #ffc21a;
+    --rule: rgb(251 250 246 / 0.7);
+  }
+  .ink-k {
+    --mark: #fbfaf6;
+    --halo: #c9341b;
+    --rule: rgb(13 13 13 / 0.6);
+  }
+  .line-x,
+  .line-y {
+    position: absolute;
+    background: var(--rule);
+  }
+  .line-x { left: 0; right: 0; height: 1px; }
+  .line-y { top: 0; bottom: 0; width: 1px; }
+  .spot {
+    position: absolute;
+    width: clamp(10px, 4.5cqw, 24px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: var(--halo);
+    border: clamp(2px, 0.9cqw, 5px) solid var(--mark);
+  }
+</style>

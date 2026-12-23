@@ -19,7 +19,7 @@ interface Props {
 
 const {
   heading = 'Get the free Retreat Vetting Checklist',
-  body = 'Join the newsletter for vetted retreat updates, legal-status changes, and our 12-point checklist before you book anything.',
+  body = 'Join the newsletter for new listings, legal-status changes, and our 12-point checklist before you book anything.',
   // MailerLite → Forms → "Website newsletter" (adds to the "Newsletter" group). Both IDs are public.
   formId = import.meta.env.PUBLIC_MAILERLITE_FORM_ID || '202276800073566058',
   compact = false,
@@ -43,7 +43,7 @@ const inputId = `newsletter-email-${source}`;
     {offer && <p class:list={['font-bold text-white', compact ? 'text-[0.95rem]' : 'text-base']}>{offer}</p>}
     {checklist && (
       <div class="border border-white/60 p-4 text-white" data-checklist-preview>
-        <p class="text-sm font-bold uppercase tracking-wide">A look at the checklist</p>
+        <p class="label">A look at the checklist</p>
         <ol class="mt-2 space-y-1 text-[0.95rem]">
           {previewQuestions.map((q) => <li>{q.n}. {q.text}</li>)}
         </ol>

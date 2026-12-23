@@ -1,6 +1,6 @@
 ---
 import { sourceLabel } from '../../lib/source-label';
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import VettingChecklist from '../../components/VettingChecklist.astro';
@@ -9,13 +9,15 @@ import SourcesList from '../../components/SourcesList.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import CrisisSupportNote from '../../components/CrisisSupportNote.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
-import FieldArt from '../../components/FieldArt.astro';
+import Plate from '../../components/Plate.astro';
 import PhotoField from '../../components/PhotoField.astro';
 import AreaMap from '../../components/AreaMap.astro';
 import { listingImages } from '../../lib/images';
 import ListingNextSteps from '../../components/ListingNextSteps.astro';
-import { CATEGORY_FIELD } from '../../lib/pattern';
-import { PRICE_BANDS, CATEGORY_META } from '../../lib/site';
+import { CATEGORY_FIELD, FIELDS } from '../../lib/pattern';
+import { listingFacts } from '../../lib/listing-facts';
+import { missingNames } from '../../lib/checks';
+import { CATEGORY_META } from '../../lib/site';
 import { articleJsonLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -33,11 +35,22 @@ const isRetreat = primaryCategory?.path.startsWith('/retreats/');
 const breadcrumbItems = isRetreat
   ? [{ name: 'Retreats', path: '/retreats/' }, { name: categoryLabel, path: primaryCategory!.path }, { name: d.name, path: `/listing/${listing.id}/` }]
   : [{ name: categoryLabel, path: primaryCategory?.path ?? '/retreats/' }, { name: d.name, path: `/listing/${listing.id}/` }];
-const location = d.region ? `${d.region}, ${d.country}` : d.country;
+const f = listingFacts(listing);
+const { location, duration, price } = f;
 const images = listingImages(d.images, d.name);
 const isStandard = d.mode === 'standard';
-const duration = d.durationLabel ?? (d.durationDays ? `${d.durationDays} days` : undefined);
-const price = d.priceFrom ? `From ${d.priceFrom}` : d.priceBandAUD ? PRICE_BANDS[d.priceBandAUD] : undefined;
+const missing = missingNames(d.vetting);
+const destination = await getEntry('destinations', d.destinationSlug);
+// The destination summaries are about psilocybin and ayahuasca, so only those listings quote them.
+const law = destination && ['psilocybin', 'ayahuasca'].includes(d.categories[0]) ? destination.data.legalStatus.summary : undefined;
+const facts = [
+  ['Price', f.priceFull ?? price],
+  ['Length', duration],
+  ['Largest group', d.groupSizeMax && `${d.groupSizeMax} people`],
+  ['Languages', d.languages.join(', ')],
+  ['Not found', missing && missing[0].toUpperCase() + missing.slice(1)],
+  ['Page updated', d.updatedAt.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })],
+].filter(([, value]) => value) as [string, string][];
 // Listings that take enquiries here show the form instead of a button.
 const cta = !isStandard || (d.enquiryEnabled && !d.affiliateUrl)
   ? undefined
@@ -59,106 +72,68 @@ const jsonLd = articleJsonLd({
 <BaseLayout title={d.name} description={d.summary} jsonLd={jsonLd}>
   <Breadcrumbs items={breadcrumbItems} />
 
-  <div class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-    <div class="grid gap-x-10 gap-y-8 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
-      <div class="lg:col-span-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-terracotta-600">{categoryLabel}</p>
-        <h1 class="mt-1 font-serif text-3xl font-medium text-forest-900 sm:text-4xl">{d.name}</h1>
-        <p class="mt-1 text-charcoal-soft">{location}</p>
-
-        {d.mode === 'neutral' ? (
-          d.images.length > 0 && (
-            <div class="mt-6 h-16 w-16 rounded-lg bg-contain bg-center bg-no-repeat" style={`background-image:url(${images[0].src})`} role="img" aria-label={`${d.name} logo`}></div>
-          )
-        ) : d.images.length > 0 ? (
-          <figure class="mt-6">
-            <PhotoField
-              src={images[0].src}
-              alt={images[0].alt}
-              seed={listing.id}
-              color={CATEGORY_FIELD[d.categories[0]]}
-              corner="br"
-              loading="eager"
-              class="aspect-[16/9] w-full"
-            />
-            {images.length > 1 && (
-              <div class="mt-3 grid grid-cols-2 gap-3">
-                {images.slice(1).map((img, i) => (
-                  <PhotoField
-                    src={img.src}
-                    alt={img.alt}
-                    seed={`${listing.id}-${i + 1}`}
-                    variant="scatter"
-                    corner={i % 2 === 0 ? 'tr' : 'bl'}
-                    patternW={50}
-                    patternH={66}
-                    class="aspect-[4/3] w-full"
-                  />
-                ))}
-              </div>
-            )}
-            {d.photoCredit && <figcaption class="mt-2 text-sm text-charcoal-soft">{d.photoCredit}</figcaption>}
-          </figure>
-        ) : (
-          <FieldArt seed={listing.id} color={CATEGORY_FIELD[d.categories[0]]} corner="tr" class="mt-6 h-20 w-full" />
+  <div class="wrap pb-20">
+    {/* Photo or map beside the facts and the one action, so everything needed to decide is on the first screen. */}
+    <header class:list={['lead', !isStandard && 'is-neutral']}>
+      <div class="lead-text">
+        <p class="label flex items-center gap-2">
+          {isStandard && <i class="swatch" style={`background:${FIELDS[f.color].bg}`} aria-hidden="true"></i>}
+          {categoryLabel}
+        </p>
+        <h1 class="mt-3 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[0.98] text-balance">{d.name}</h1>
+        <p class="mt-4 text-[1.125rem]">{location}</p>
+        {!isStandard && d.images.length > 0 && (
+          <div class="mt-6 h-16 w-16 bg-contain bg-center bg-no-repeat" style={`background-image:url(${images[0].src})`} role="img" aria-label={`${d.name} logo`}></div>
         )}
       </div>
 
-      <aside class="lg:col-start-3 lg:row-span-2 lg:row-start-1">
-        <div class="space-y-6 lg:sticky lg:top-24">
-        <div class="rounded-lg border border-line bg-white p-5">
-          <h2 class="text-sm font-semibold uppercase tracking-wide text-charcoal-soft">Facts</h2>
-          <dl class="mt-3 space-y-2.5 text-sm">
-            <div class="flex justify-between gap-4">
-              <dt class="text-charcoal-soft">Location</dt>
-              <dd class="text-right font-medium text-charcoal">{location}</dd>
-            </div>
-            {isStandard && duration && (
-              <div class="flex justify-between gap-4">
-                <dt class="text-charcoal-soft">Duration</dt>
-                <dd class="text-right font-medium text-charcoal">{duration}</dd>
+      {isStandard && (
+        <div class:list={['lead-art', !f.image && 'is-map']}>
+          {d.images.length > 0 ? (
+            <PhotoField src={images[0].src} alt={images[0].alt} seed={listing.id} color={CATEGORY_FIELD[d.categories[0]]} corner="br" loading="eager" class="aspect-[4/3] w-full" />
+          ) : (
+            <Plate plate={f.plate} color={f.color} points={[f.place]} cross label={`Map of ${d.country === 'United States' ? 'Oregon' : d.country}${f.place ? ` with ${location} marked` : ''}`} />
+          )}
+        </div>
+      )}
+
+      <div class="lead-facts">
+        {d.availability && (
+          <p class="notice"><strong>{{ ended: 'No longer offered.', 'none-listed': 'Nothing to book right now.', 'site-offline': 'The operator’s website is offline.' }[d.availability.status]}</strong> {d.availability.note} Checked {d.availability.checked.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+        )}
+        {isStandard && (
+          <dl class="facts">
+            {facts.map(([term, value]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
               </div>
-            )}
-            {isStandard && price && (
-              <div class="flex justify-between gap-4">
-                <dt class="text-charcoal-soft">Price</dt>
-                <dd class="text-right font-medium text-charcoal">{price}</dd>
-              </div>
-            )}
-            {d.mode === 'standard' && (
-              <div class="flex justify-between gap-4">
-                <dt class="text-charcoal-soft">Languages</dt>
-                <dd class="text-right font-medium text-charcoal">{d.languages.join(', ')}</dd>
-              </div>
-            )}
-            {d.mode === 'standard' && d.groupSizeMax && (
-              <div class="flex justify-between gap-4">
-                <dt class="text-charcoal-soft">Max group size</dt>
-                <dd class="text-right font-medium text-charcoal">{d.groupSizeMax}</dd>
+            ))}
+            {law && (
+              <div>
+                <dt>The law there</dt>
+                <dd class="law">{law} <a href={`/destinations/${d.destinationSlug}/`} class="underline underline-offset-4">Read more</a></dd>
               </div>
             )}
           </dl>
-          {isStandard && price && <p class="mt-3 text-xs text-charcoal-soft">Based on the operator's published price. Check it before you book.</p>}
-        </div>
-
-        {d.mode === 'neutral' ? (
-          <div class="rounded-lg border border-line bg-white p-5 text-sm">
-            <p class="font-semibold text-charcoal">Contact</p>
-            <p class="mt-2 text-charcoal-soft">
-              This is a neutral-mode listing for an Australian clinical service. We do not display pricing, calls
-              to action, or promotional content for these services.
+        )}
+        {!isStandard ? (
+          <div class="border-t-2 border-ink pt-4">
+            <p class="font-semibold">Contact</p>
+            <p class="mt-2 max-w-[40rem] text-charcoal-soft">
+              This is an Australian clinical service, so we give facts and a link only: no prices and no promotion.
             </p>
-            <a href={d.website} target="_blank" rel="noopener noreferrer" data-outbound="clinic" data-listing={listing.id} class="mt-3 inline-block text-forest-600 underline">
-              Visit official service page →
+            <a href={d.website} target="_blank" rel="noopener noreferrer" data-outbound="clinic" data-listing={listing.id} class="mt-3 inline-block underline underline-offset-4">
+              Visit official service page
             </a>
           </div>
         ) : cta ? (
-          <div id="listing-cta">
-            <a href={cta.href} target="_blank" rel={cta.rel} data-outbound={cta.kind} data-listing={listing.id} class="btn w-full text-center">
+          <div id="listing-cta" class="mt-6">
+            <a href={cta.href} target="_blank" rel={cta.rel} data-outbound={cta.kind} data-listing={listing.id} class="btn min-h-14 w-full text-center sm:w-auto sm:min-w-72">
               {cta.label}
             </a>
             {cta.kind === 'affiliate' && (
-              <p class="mt-3 text-sm text-charcoal-soft">
+              <p class="mt-3 text-[0.9375rem] text-charcoal-soft">
                 Referral link: we may earn a commission if you book.
                 {d.affiliatePartner && (
                   <>
@@ -170,17 +145,39 @@ const jsonLd = articleJsonLd({
             )}
           </div>
         ) : (
-          <EnquiryForm kind="enquire" listingSlug={listing.id} listingName={d.name} operatorEmail={d.contactEmail} />
+          <p class="mt-6"><a href="#enquire" class="btn min-h-14 w-full sm:w-auto sm:min-w-72">Send an enquiry</a></p>
         )}
+        {isStandard && price && <p class="mt-3 text-[0.9375rem] text-charcoal-soft">The operator's lowest published price{d.priceCurrency && d.priceCurrency !== 'AUD' && ', converted to Australian dollars'}. Check it before you book.</p>}
+      </div>
+    </header>
 
-        {(d.categories.includes('ketamine') || d.categories.includes('psychedelic-assisted-therapy') || d.categories.includes('integration')) && (
-          <CrisisSupportNote />
-        )}
+    {images.length > 1 && isStandard && (
+      <figure class="mt-10">
+        <div class="grid grid-cols-2 gap-2 lg:grid-cols-3">
+          {images.slice(1).map((img, i) => (
+            <PhotoField src={img.src} alt={img.alt} seed={`${listing.id}-${i + 1}`} variant="scatter" corner={i % 2 === 0 ? 'tr' : 'bl'} patternW={50} patternH={66} class="aspect-[4/3] w-full" />
+          ))}
+        </div>
+        {d.photoCredit && <figcaption class="mt-2 text-sm text-charcoal-soft">{d.photoCredit}</figcaption>}
+      </figure>
+    )}
+
+    <div class="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <aside class="lg:col-start-2 lg:row-start-1">
+        <div class="space-y-8 lg:sticky lg:top-28">
+          <VettingChecklist vetting={d.vetting} showQuestions={isStandard} />
+          {isStandard && !cta && (
+            <div id="enquire" class="scroll-mt-28">
+              <EnquiryForm kind="enquire" listingSlug={listing.id} listingName={d.name} operatorEmail={d.contactEmail} />
+            </div>
+          )}
+          {(d.categories.includes('ketamine') || d.categories.includes('psychedelic-assisted-therapy') || d.categories.includes('integration')) && (
+            <CrisisSupportNote />
+          )}
         </div>
       </aside>
 
-      <div class="lg:col-span-2 lg:row-start-2">
-
+      <div class="min-w-0 lg:col-start-1 lg:row-start-1">
         {/*
           Neutral mode (Australian psilocybin/MDMA/ketamine services): body copy must be
           a single factual sentence only — no descriptions, no promotional framing. See
@@ -190,16 +187,9 @@ const jsonLd = articleJsonLd({
           <Content />
         </div>
 
-        <div class="mt-10">
-          <h2 class="text-xl font-medium">Vetting checklist</h2>
-          <div class="mt-4">
-            <VettingChecklist vetting={d.vetting} showQuestions={isStandard} />
-          </div>
-        </div>
-
         {d.mapArea && (
           <div class="mt-10">
-            <h2 class="text-xl font-medium">Where it is</h2>
+            <h2 class="text-3xl">Where it is</h2>
             <div class="mt-4">
               <AreaMap area={d.mapArea} />
             </div>
@@ -233,7 +223,7 @@ const jsonLd = articleJsonLd({
     <div id="listing-bar" class="fixed inset-x-0 bottom-0 z-40 border-t border-ink bg-paper px-4 py-3 lg:hidden" hidden>
       <div class="flex items-center justify-between gap-4">
         <p class="min-w-0 text-sm leading-tight">
-          {price && <span class="block font-semibold">{price}</span>}
+          {price && <span class="block font-semibold">{f.audLabel ?? price}</span>}
           {cta.kind === 'affiliate' && <span class="block text-xs text-charcoal-soft">Referral link</span>}
         </p>
         <a href={cta.href} target="_blank" rel={cta.rel} data-outbound={cta.kind} data-listing={listing.id} class="btn flex-none">
@@ -264,3 +254,35 @@ const jsonLd = articleJsonLd({
     }
   </script>
 </BaseLayout>
+
+<style>
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 2rem 4rem;
+    padding-top: 1rem;
+  }
+  .lead.is-neutral { grid-template-columns: minmax(0, 48rem); }
+  .lead-text { grid-column: 1; }
+  .lead-art { grid-column: 2; grid-row: 1 / 3; }
+  .lead-facts { grid-column: 1; align-self: end; }
+  .swatch { width: 0.875rem; height: 0.875rem; }
+  .facts > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-ink);
+  }
+  .facts dt { color: var(--color-charcoal-soft); }
+  .facts dd { font-weight: 600; }
+  .facts .law { font-weight: 400; }
+  .notice { margin-bottom: 1.25rem; padding: 0.875rem 1rem; background: var(--color-marigold); }
+  @media (max-width: 899px) {
+    .lead, .lead.is-neutral { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 0; }
+    .lead-art, .lead-facts, .lead-text { grid-column: 1; grid-row: auto; }
+    /* A photo leads on phones; a map follows the facts so the button is close to the top. */
+    .lead-art.is-map { order: 3; }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 version: 1
 name: Plate & Field
-description: Psychedelic Retreats Australia's design system (Nov 2026 redesign). Off-white page, ink-black type and rules, square corners everywhere, no shadows, and saturated flat colour fields carrying Albers-style triangle-and-square patterns. Gloock serif headings with Schibsted Grotesk text. Calm, editorial and trustworthy: it must never look like a wellness ad.
+description: Psychedelic Retreats Australia's design system (Nov 2026, maps added Dec 2026). Off-white page, ink-black type and rules, square corners everywhere, no shadows, and saturated flat colour fields carrying Albers-style triangle-and-square patterns. Gloock serif headings with Schibsted Grotesk text. Calm, editorial and trustworthy: it must never look like a wellness ad.
 source: src/styles/global.css (Tailwind v4 @theme) and src/lib/pattern.ts. The code wins if this file and the CSS disagree.
 
 colors:
@@ -32,7 +32,8 @@ typography:
     text-3xl: "2.375rem / 1.04"
     text-4xl: "3.25rem / 1"
     text-5xl: "4rem / 1"
-  caps: "700 0.8125rem uppercase, letter-spacing 0.09em (.caps)"
+  label: "600 0.9375rem sentence case (.label; .caps is the old name). No tracked capitals"
+  floor: "text-xs is 0.875rem and text-sm 0.9375rem: safety and legal copy is never tiny"
   article: "68ch measure, line-height 1.7, h2 2rem, h3 1.4rem"
 
 rounded:
@@ -63,14 +64,29 @@ The tone is a careful independent directory on a legally and medically sensitive
 
 - Headings: Gloock 400 only, slightly tight tracking. Display sizes are bumped up because Gloock is compact (see scale).
 - Text: Schibsted Grotesk at 1.0625rem; articles use `.prose-article` (68ch, 1.7 line height, square bullets).
-- Small labels: `.caps`.
+- Small labels: `.label`. Page titles: `.display`. Section titles: `.section-title`. Page gutter: `.wrap`.
+
+## Maps (the pattern means something)
+
+The triangles and squares now draw real coastlines. `scripts/build-plates.mjs` traces Natural Earth data into
+`src/data/plates.json`; `/plates/<country>-<ink>.svg` serves each one; `Plate.astro` places the markers.
+
+- A listing without photos shows its country with its town marked (`ListingImage.astro`). A permitted photo always replaces it.
+- New listing: add its `mapArea` and town-level coordinates to `src/data/places.json`. Never a street address.
+- Field colour is the retreat type (`CATEGORY_FIELD`), never rotated for variety.
+- Only the homepage map highlights countries. On category and legality pages the world stays plain, because a
+  highlighted country there would read as "legal here".
+- Six marks (`Marks.astro`): solid square = found, open triangle = not found, always in the `CHECKS` order (`src/lib/checks.ts`).
+- Cards, rows and the listing page take their facts from `src/lib/listing-facts.ts`, so they can't disagree.
 
 ## Components (src/components/)
 
 - **Buttons** `.btn`: black, square, 46px high, bold 15px; hover turns cobalt. No rounded or ghost variants.
-- **Listing card** `ListingCard.astro`, **category tile** `CategoryTile.astro`, **filter bar** `FilterBar.astro`.
+- **Directory row** `ListingRow.astro` (lists people compare), **listing card** `ListingCard.astro` (a few picks), **category tile** `CategoryTile.astro` (with its retreat count).
+- **Retreat list** `RetreatList.astro`: rows with filters, numbered map markers that filter the list, and a side-by-side table for up to three. Used on /retreats/ and every category page, so change it once. Rows never carry their own map.
+- **Gaps are named**: wherever the six marks appear, say which details weren't found.
 - **Trust and compliance blocks** (always keep): `DisclaimerBlock`, `LegalStatusPanel`, `CrisisSupportNote`, `VettingChecklist`, `SourcesList`, `PriceFootnote`, `AudPrice`, `ClinicExplainer`.
-- **Forms**: `EnquiryForm`, `ClaimBanner`, `FindOperator`, `NewsletterSignup` (Turnstile on submit forms).
+- **Forms**: `EnquiryForm`, `ClaimBanner`, `NewsletterSignup` (Turnstile on submit forms).
 - **Navigation**: `Header`, `Footer`, `Breadcrumbs`, `TOC`, `FAQ`.
 - **Fields and art**: `FieldBand`, `FieldArt`, `PhotoField`, `Pattern`.
 

@@ -9,7 +9,7 @@ const { sources, compact = false } = Astro.props;
 
 {sources.length > 0 && (
   <div class:list={[compact ? '' : 'rounded-lg border border-line bg-cream-dark/50 p-4']}>
-    <p class="text-xs font-semibold uppercase tracking-wide text-charcoal-soft">Sources</p>
+    <p class="label text-charcoal-soft">Sources</p>
     <ul class="mt-1">
       {sources.map((source) => (
         <li class="text-xs">

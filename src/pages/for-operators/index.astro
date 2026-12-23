@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getEntry } from 'astro:content';
+import ListingCard from '../../components/ListingCard.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
+
+const withoutPhotos = await getEntry('listings', 'tangerine-retreat');
+const withPhotos = await getEntry('listings', 'alalaho-netherlands');
 
 const tiers = [
   {
@@ -37,34 +42,46 @@ const badgeSnippet = `<a href="${siteUrl}/listing/YOUR-LISTING/"><img src="${sit
   <Breadcrumbs items={[{ name: 'For Operators', path: '/for-operators/' }]} />
 
   <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <h1 class="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">For Operators</h1>
-    <p class="mt-3 max-w-2xl text-charcoal-soft">
-      We list legally-operating retreats and services with sourced, factual information. Claim your free listing,
-      or enquire about Featured or Premium Partner placement below. There's no online payment — submit the form
-      and we'll follow up to invoice manually.
+    <h1 class="display">For Operators</h1>
+    <p class="mt-5 max-w-[44rem] text-[1.125rem] leading-relaxed">
+      If you run a legal retreat or service, a listing is free. We write it from your own public information and link
+      every source. You can correct it, fill the gaps and send photos at no cost.
     </p>
+    <p class="mt-5"><a href="#claim" class="btn">Claim or add a listing</a></p>
   </section>
 
+  {withoutPhotos && withPhotos && (
+    <section class="wrap py-12" aria-labelledby="photos-heading">
+      <div class="grid gap-x-12 gap-y-10 lg:grid-cols-[1fr_1fr_1fr]">
+        <div>
+          <h2 id="photos-heading" class="section-title">Your photos replace our map</h2>
+          <p class="mt-5 leading-relaxed">
+            Until you send photos, a listing shows a map of where you are. Send some you own, tell us we can use them, and
+            they go at the top of your page and in every list. It's free on any listing.
+          </p>
+          <p class="mt-4 leading-relaxed">
+            We also show visitors which details we couldn't find on your site. If you publish your legal basis, screening or
+            emergency plan, send us the page and we'll update it.
+          </p>
+        </div>
+        <div><p class="label mb-4">Before</p><ListingCard listing={withoutPhotos} /></div>
+        <div><p class="label mb-4">After, with the operator's permission</p><ListingCard listing={withPhotos} /></div>
+      </div>
+    </section>
+  )}
+
   <section class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 lg:px-10">
-    <div class="grid gap-6 md:grid-cols-3">
+    <h2 class="section-title">What a listing costs</h2>
+    <div class="mt-8 border-t-2 border-ink">
       {tiers.map((tier) => (
-        <div class="flex flex-col rounded-xl border border-line bg-white p-6 shadow-sm">
-          <h2 class="font-serif text-xl font-medium text-forest-900">{tier.name}</h2>
-          <p class="mt-1 text-lg font-semibold text-terracotta-600">{tier.price}</p>
-          <p class="mt-2 text-sm text-charcoal-soft">{tier.description}</p>
-          <ul class="mt-4 flex-1 space-y-2 text-sm text-charcoal">
-            {tier.features.map((feature) => (
-              <li class="flex items-start gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 flex-none text-forest-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                {feature}
-              </li>
-            ))}
-          </ul>
+        <div class="grid gap-x-8 gap-y-2 border-b border-ink py-6 md:grid-cols-[14rem_13rem_minmax(0,1fr)]">
+          <h3 class="text-[1.75rem] leading-none">{tier.name}</h3>
+          <p class="font-semibold">{tier.price}</p>
+          <div><p>{tier.description}</p><p class="mt-1 text-charcoal-soft">{tier.features.join('. ')}.</p></div>
         </div>
       ))}
     </div>
+    <p class="mt-5">Paid placements are always labelled "paid". There's no online payment: send the form and we'll invoice you.</p>
     <p class="mt-6 text-xs text-charcoal-soft">
       Featured/Premium Partner tier placement never changes vetting checklist ratings or factual accuracy — see our{' '}
       <a href="/editorial-policy/" class="underline">editorial policy</a>.

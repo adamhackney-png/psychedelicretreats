@@ -60,7 +60,7 @@ const ogImage = `/og/${path.replace(/^\/|\/$/g, '')}.png`;
   <article class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
     <div class="grid gap-10 lg:grid-cols-[1fr_260px]">
       <div class="min-w-0">
-        <h1 class="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">{title}</h1>
+        <h1 class="max-w-[18em] font-serif text-[clamp(2.25rem,4.4vw,4rem)] leading-[1.02] text-balance">{title}</h1>
 
         <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-charcoal-soft">
           <span>By {authorName}</span>
@@ -85,7 +85,7 @@ const ogImage = `/og/${path.replace(/^\/|\/$/g, '')}.png`;
               compact
               source="guide"
               heading="Get the free Retreat Vetting Checklist"
-              body="Join the newsletter for vetted retreat updates and legal-status changes, plus our 12-point checklist to use before you book anything."
+              body="Join the newsletter for new listings and legal-status changes, plus our 12-point checklist to use before you book anything."
             />
           </div>
         )}
@@ -113,7 +113,7 @@ const ogImage = `/og/${path.replace(/^\/|\/$/g, '')}.png`;
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
               {relatedItems.map((item) => (
                 <a href={item.href} class="rounded-lg border border-line bg-white p-4 shadow-sm transition hover:shadow-md">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-terracotta-600">{item.kind}</p>
+                  <p class="label text-terracotta-600">{item.kind}</p>
                   <p class="mt-1 text-sm font-medium text-forest-900">{item.name}</p>
                 </a>
               ))}
@@ -126,7 +126,7 @@ const ogImage = `/og/${path.replace(/^\/|\/$/g, '')}.png`;
         <TOC headings={headings} />
         {authorBio && (
           <div class="rounded-lg border border-line bg-white p-5">
-            <p class="text-xs font-semibold uppercase tracking-wide text-charcoal-soft">Written by</p>
+            <p class="label text-charcoal-soft">Written by</p>
             <p class="mt-2 text-sm font-medium text-forest-900">{authorName}</p>
             <p class="mt-1 text-xs leading-relaxed text-charcoal-soft">{authorBio}</p>
           </div>

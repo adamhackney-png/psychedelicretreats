@@ -60,6 +60,12 @@
   --shadow-sm: 0 0 #0000;
   --shadow-md: 0 0 #0000;
 
+  /* Small text is never tiny: much of it is safety and legal copy */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+
   /* Display sizes are larger than Tailwind's defaults (Gloock is compact) */
   --text-2xl: 1.75rem;
   --text-2xl--line-height: 1.12;
@@ -71,9 +77,14 @@
   --text-5xl--line-height: 1;
 }
 
+/* Pages cross-fade instead of blinking, in browsers that support it */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
   body {
     background-color: var(--color-paper);
@@ -105,12 +116,39 @@
 }
 
 @layer components {
-  .caps {
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    font-weight: 700;
-    font-size: 0.8125rem;
+  /* Small label: sentence case, never tracked capitals */
+  .caps,
+  .label {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.4;
   }
+  /* Page and section headings */
+  .display {
+    font-size: clamp(2.75rem, 6vw, 5.5rem);
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  .section-title {
+    font-size: clamp(2.125rem, 4vw, 3.5rem);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .wrap {
+    max-width: 1360px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) { .wrap { padding-inline: 1.5rem; } }
+  @media (min-width: 1024px) { .wrap { padding-inline: 2.5rem; } }
+  .more {
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .more:hover { color: var(--color-cobalt); }
   /* Black square-cornered button, used site-wide for primary actions */
   .btn {
     display: inline-flex;
@@ -120,8 +158,8 @@
     padding: 0 1.25rem;
     background: var(--color-ink);
     color: var(--color-paper);
-    font-weight: 700;
-    font-size: 0.9375rem;
+    font-weight: 600;
+    font-size: 1rem;
     text-decoration: none;
     transition: background-color 0.15s;
   }

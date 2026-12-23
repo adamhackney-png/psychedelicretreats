@@ -1,18 +1,27 @@
 ---
-import { listingImages } from '../lib/images';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
 import ListingCard from '../components/ListingCard.astro';
 import CategoryTile from '../components/CategoryTile.astro';
-import Pattern from '../components/Pattern.astro';
-import { RETREAT_CATEGORIES, CATEGORY_META, isRetreatCategory } from '../lib/site';
+import WorldHero from '../components/WorldHero.astro';
+import { RETREAT_CATEGORIES, isRetreatCategory } from '../lib/site';
+import { placeOf } from '../lib/plates';
+import { isOffered } from '../lib/listing-facts';
+import { CHECKS, statedCount } from '../lib/checks';
 
-const featuredRetreats = (
-  await getCollection('listings', (entry) => entry.data.mode === 'standard' && entry.data.categories.some(isRetreatCategory))
-)
-  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-  .slice(0, 6);
+const retreats = await getCollection('listings', (entry) => entry.data.mode === 'standard' && isOffered(entry) && entry.data.categories.some(isRetreatCategory));
+
+// One retreat per country, photos first, then the most details found, then the most recently
+// updated, plus a San Pedro one from Peru. Never one
+// with no dates to book, and never a therapist who also offers breathwork.
+const best = retreats.filter((l) => !l.data.availability && l.data.categories[0] !== 'integration').sort(
+  (a, b) => Number(b.data.images.length > 0) - Number(a.data.images.length > 0) || Number(!!placeOf(b)) - Number(!!placeOf(a)) || statedCount(b.data.vetting) - statedCount(a.data.vetting) || b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf() || a.id.localeCompare(b.id),
+);
+const firsts = best.filter((l, i) => best.findIndex((o) => o.data.destinationSlug === l.data.destinationSlug) === i);
+const featured = [...firsts, ...best.filter((l) => !firsts.includes(l) && l.data.destinationSlug === 'peru' && l.data.categories[0] !== firsts.find((f) => f.data.destinationSlug === 'peru')?.data.categories[0])].slice(0, 6);
+
+const checks = CHECKS.map((c) => ({ ...c, found: retreats.filter((l) => l.data.vetting[c.key] === 'stated').length }));
 
 // Draft items are included (same as /news/) since nothing is hidden from the site,
 // just marked and noindexed until reviewed — see each item's draft banner.
@@ -25,138 +34,109 @@ const latestNews = (await getCollection('news'))
   title="Psychedelic Retreats Australia — Independent Directory & Guides"
   description="An independent Australian directory and information hub for legal psychedelic retreats abroad, Australian clinical services, breathwork retreats, and integration support."
 >
-  <!-- Hero -->
-  <section class="hero relative overflow-hidden bg-cobalt text-white">
-    <Pattern seed="home-hero" ink="w" cols={26} rows={36} anchor={[1, 0.35]} reach={1.35} class="hero-pattern" />
-    <div class="relative mx-auto max-w-[1360px] px-4 pb-16 pt-14 sm:px-6 md:pb-24 md:pt-20 lg:px-10">
-      <div class="relative z-10 max-w-[740px]">
-        <p class="caps text-marigold">Independent · Australian · Evidence-aware</p>
-        <h1 class="mt-5 font-serif text-[2.875rem] leading-[0.98] text-white sm:text-[4.5rem] lg:text-[6rem]">
-          Find a legal psychedelic retreat, informed by <span class="text-marigold">facts, not hype.</span>
-        </h1>
-        <p class="mt-7 max-w-[30em] text-[1.2rem] leading-relaxed text-white sm:text-[1.3rem]">
-          We vet and catalogue legal psychedelic retreats abroad, Australian clinical pathways, and breathwork
-          and integration support — with sourced facts, not promotional claims.
+  <WorldHero listings={retreats} />
+
+  <section class="wrap py-16 md:py-24">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="section-title">Six to start with</h2>
+      <a href="/retreats/" class="more">See all {retreats.length} retreats</a>
+    </div>
+    <div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((listing) => <ListingCard listing={listing} />)}
+    </div>
+  </section>
+
+  <section class="bg-ink text-paper">
+    <div class="wrap py-16 md:py-24">
+      <div class="grid gap-x-16 gap-y-6 lg:grid-cols-[5fr_6fr] lg:items-end">
+        <h2 class="section-title text-paper">What {retreats.length} retreats tell you before you book</h2>
+        <p class="max-w-[36rem] text-[1.125rem] leading-relaxed">
+          We look for the same six things for every retreat. Each shape below is one retreat: solid if we
+          found it, open if we couldn't. Finding it means the operator says so, not that we've verified it.
         </p>
-
-        <form action="/search/" method="get" class="mt-9 flex max-w-[600px] flex-wrap bg-white">
-          <label for="hero-search" class="sr-only">Search retreats</label>
-          <input
-            id="hero-search"
-            type="text"
-            name="q"
-            placeholder="Search destinations, modalities, or retreat names…"
-            class="min-h-[3.5rem] min-w-0 flex-[1_1_15rem] border-0 bg-transparent px-4 text-base text-charcoal placeholder:text-charcoal-soft focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-marigold"
-          />
-          <button type="submit" class="min-h-[3.5rem] bg-charcoal px-7 text-base font-bold text-white transition hover:bg-tomato">
-            Search
-          </button>
-        </form>
-
-        <ul class="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold">
-          <li class="marks">Independent</li>
-          <li class="marks">No underground listings</li>
-          <li class="marks">Evidence-aware</li>
-        </ul>
       </div>
+      <dl class="tally mt-12">
+        {checks.map((c) => (
+          <div class="tally-row">
+            <dt>{c.short}</dt>
+            <dd class="tally-count">{c.found} of {retreats.length}</dd>
+            <dd class="tally-shapes" aria-hidden="true">
+              {retreats.map((_, i) => (i < c.found ? <i class="on" /> : <i class="off" />))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-10 text-[1.125rem]">
+        <a href="/guides/retreat-vetting-checklist-12-questions/" class="more on-dark">The 12 questions to ask when it isn't there</a>
+        <span class="ml-0 mt-3 block sm:ml-6 sm:mt-0 sm:inline">Run one of these? <a href="/for-operators/" class="more on-dark">Tell us what we've missed</a></span>
+      </p>
     </div>
   </section>
 
-  <!-- Featured retreats -->
-  <section class="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 md:py-20 lg:px-10">
-    <div class="flex flex-wrap items-baseline justify-between gap-4">
-      <h2 class="text-4xl sm:text-5xl lg:text-[4.5rem]">Featured retreats</h2>
-      <a href="/retreats/" class="font-bold text-charcoal underline underline-offset-4 hover:text-cobalt">Browse all retreats →</a>
-    </div>
-
-    <div class="mt-9 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {featuredRetreats.map((listing, i) => (
-        <ListingCard
-          index={i}
-          slug={listing.id}
-          name={listing.data.name}
-          mode={listing.data.mode}
-          categoryLabel={CATEGORY_META[listing.data.categories[0]]?.label ?? listing.data.categories[0]}
-          country={listing.data.country}
-          destinationSlug={listing.data.destinationSlug}
-          region={listing.data.region}
-          priceBandAUD={listing.data.priceBandAUD}
-          durationDays={listing.data.durationDays}
-          featuredTier={listing.data.featuredTier}
-          claimed={listing.data.claimed}
-          image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
-        />
-      ))}
-    </div>
-  </section>
-
-  <!-- Category tiles -->
-  <section class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 md:pb-20 lg:px-10">
-    <h2 class="text-4xl sm:text-5xl lg:text-[4.5rem]">Browse by category</h2>
-    <div class="mt-9 grid sm:grid-cols-2 lg:grid-cols-3">
+  <section class="wrap py-16 md:py-24">
+    <h2 class="section-title">Browse by type</h2>
+    <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3">
       {RETREAT_CATEGORIES.map((cat) => (
-        <CategoryTile slug={cat.slug} href={`/retreats/${cat.slug}/`} label={cat.label} description={cat.description} />
+        <CategoryTile slug={cat.slug} href={`/retreats/${cat.slug}/`} label={cat.label} description={cat.description} count={retreats.filter((l) => l.data.categories.includes(cat.slug as any)).length} />
       ))}
     </div>
-    <div class="mt-7 grid border-2 border-charcoal sm:grid-cols-2">
-      <a href="/clinics/ketamine/" class="block p-5 text-charcoal no-underline hover:bg-cream-dark sm:border-r-2 sm:border-charcoal">
-        <h3 class="font-sans text-[1.2rem] font-bold text-charcoal">Ketamine Clinics (Australia)</h3>
-        <p class="mt-1 text-[0.97rem] text-charcoal-soft">Australian clinical ketamine services — factual, neutral-mode listings.</p>
+    <div class="mt-10 grid gap-x-8 sm:grid-cols-2">
+      <a href="/clinics/ketamine/" class="group block border-t-2 border-ink py-5 text-ink no-underline">
+        <h3 class="font-serif text-[1.5rem] leading-tight group-hover:underline group-hover:underline-offset-4">Ketamine clinics in Australia</h3>
+        <p class="mt-1.5 text-charcoal-soft">Australian clinical ketamine services — facts and a contact link only.</p>
       </a>
-      <a href="/clinics/psychedelic-assisted-therapy/" class="block border-t-2 border-charcoal p-5 text-charcoal no-underline hover:bg-cream-dark sm:border-t-0">
-        <h3 class="font-sans text-[1.2rem] font-bold text-charcoal">Psychedelic-Assisted Therapy (Australia)</h3>
-        <p class="mt-1 text-[0.97rem] text-charcoal-soft">Authorised prescriber pathway services — factual, neutral-mode listings.</p>
+      <a href="/clinics/psychedelic-assisted-therapy/" class="group block border-t-2 border-ink py-5 text-ink no-underline">
+        <h3 class="font-serif text-[1.5rem] leading-tight group-hover:underline group-hover:underline-offset-4">Psychedelic-assisted therapy in Australia</h3>
+        <p class="mt-1.5 text-charcoal-soft">Authorised prescriber pathway services — facts and a contact link only.</p>
       </a>
     </div>
   </section>
 
-  <!-- Latest news -->
-  <section class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 md:pb-20 lg:px-10">
-    <div class="flex flex-wrap items-baseline justify-between gap-4">
-      <h2 class="text-4xl sm:text-5xl lg:text-[4.5rem]">Latest news</h2>
-      <a href="/news/" class="font-bold text-charcoal underline underline-offset-4 hover:text-cobalt">All news →</a>
+  <section class="wrap pb-16 md:pb-24">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="section-title">News from {latestNews[0].data.publishedAt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</h2>
+      <a href="/news/" class="more">All news</a>
     </div>
-    <div class="mt-9 border-t-[3px] border-charcoal">
+    <div class="mt-10 border-t-2 border-ink">
       {latestNews.map((item) => (
-        <a href={`/news/${item.id}/`} class="news-row group grid gap-1.5 border-b-2 border-charcoal py-5 text-charcoal no-underline md:grid-cols-[150px_minmax(0,1fr)_40px] md:items-baseline md:gap-6 md:py-6">
-          <time class="caps text-charcoal" datetime={item.data.publishedAt.toISOString()}>
+        <a href={`/news/${item.id}/`} class="group grid gap-1.5 border-b border-ink py-5 text-ink no-underline md:grid-cols-[9rem_minmax(0,1fr)] md:items-baseline md:gap-8 md:py-6">
+          <time class="label text-charcoal-soft" datetime={item.data.publishedAt.toISOString()}>
             {item.data.publishedAt.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
           </time>
-          <h3 class="font-serif text-[1.5rem] leading-[1.12] text-charcoal group-hover:text-cobalt md:text-[2.125rem]">{item.data.title}</h3>
-          <span class="hidden text-right text-2xl md:block" aria-hidden="true">→</span>
+          <h3 class="font-serif text-[1.5rem] leading-[1.12] group-hover:text-cobalt md:text-[2rem]">{item.data.title}</h3>
         </a>
       ))}
     </div>
   </section>
 
-  <!-- Lead magnet -->
-  <section class="mx-auto max-w-[1360px] px-4 pb-4 sm:px-6 lg:px-10">
+  <section class="wrap">
     <NewsletterSignup source="home" preview />
   </section>
 </BaseLayout>
 
 <style>
-  .hero :global(.hero-pattern) {
-    right: 0;
-    top: 0;
-    height: 100%;
-    width: 46%;
-  }
-  .marks {
-    display: flex;
+  .on-dark { color: var(--color-marigold); }
+  .on-dark:hover { color: #fff; }
+  .tally-row {
+    display: grid;
+    grid-template-columns: 13rem 6rem minmax(0, 1fr);
+    gap: 1rem;
     align-items: center;
-    gap: 0.55rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgb(251 250 246 / 0.3);
   }
-  .marks::before {
-    content: '';
-    width: 0.7rem;
-    height: 0.7rem;
-    background: var(--color-marigold);
+  .tally-row dt { font-weight: 600; }
+  .tally-count { font-variant-numeric: tabular-nums; }
+  .tally-shapes { display: flex; gap: 3px; }
+  .tally-shapes i { flex: 1 1 0; max-width: 1rem; aspect-ratio: 1; }
+  .tally-shapes .on { background: var(--color-marigold); }
+  .tally-shapes .off {
+    background: rgb(251 250 246 / 0.6);
+    clip-path: polygon(0 0, 100% 100%, 0 100%, 0 0, 14% 34%, 14% 86%, 66% 86%, 14% 34%);
   }
-  @media (max-width: 900px) {
-    .hero :global(.hero-pattern) {
-      width: 100%;
-      opacity: 0.28;
-    }
+  @media (max-width: 767px) {
+    .tally-row { grid-template-columns: 1fr auto; row-gap: 0.75rem; }
+    .tally-shapes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(19, 1fr); }
+    .tally-shapes i { max-width: none; }
   }
 </style>

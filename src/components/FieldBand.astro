@@ -1,23 +1,28 @@
 ---
-/** Page-intro band: a flat colour field with the page's pattern cluster on the right. */
+/** Page-intro band: a flat colour field with a map plate on the right, or a pattern where there's nothing to map. */
 import Pattern from './Pattern.astro';
+import Plate from './Plate.astro';
 import { FIELDS, fieldFor, type FieldColor } from '../lib/pattern';
+import type { LatLon, PlateKey } from '../lib/plates';
 
 interface Props {
   seed: string;
   color?: FieldColor;
+  plate?: PlateKey;
+  points?: (LatLon | undefined)[];
 }
 
-const { seed, color = fieldFor(seed) } = Astro.props;
+const { seed, color = fieldFor(seed), plate, points } = Astro.props;
 const field = FIELDS[color];
 ---
 
-<section class="mx-auto max-w-[1360px] px-4 pb-10 sm:px-6 lg:px-10">
-  <div class:list={['field-band', field.ink === 'w' ? 'is-dark' : 'is-light']} style={`background:${field.bg}`}>
-    <Pattern seed={seed} ink={field.ink} anchor={[1, 0]} cols={22} rows={14} class="field-band-pattern" />
+<section class="wrap pb-10">
+  <div class:list={['field-band', field.ink === 'w' ? 'is-dark' : 'is-light', plate && (plate === 'world' ? 'has-world' : 'has-plate')]} style={`background:${field.bg}`}>
+    {!plate && <Pattern seed={seed} ink={field.ink} anchor={[1, 0]} cols={22} rows={14} class="field-band-pattern" />}
     <div class="field-band-body">
       <slot />
     </div>
+    {plate && <Plate plate={plate} color={color} points={points} class="field-band-plate" />}
   </div>
 </section>
 
@@ -25,8 +30,26 @@ const field = FIELDS[color];
   .field-band {
     position: relative;
     overflow: hidden;
-    padding: 3.5rem 2rem 2.5rem;
+    padding: 3.5rem 2.5rem 3rem;
   }
+  .has-plate {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  .has-plate .field-band-body { padding: 3rem 0; }
+  .has-world { padding-bottom: 0; }
+  .field-band :global(.field-band-plate) { width: 100%; background-color: transparent !important; }
+  .has-world :global(.field-band-plate) {
+    aspect-ratio: 200 / 63;
+    width: calc(100% + 5rem);
+    margin: 1.5rem -2.5rem 0;
+  }
+  .has-world :global(.spot) { width: 0.75rem; border-width: 2px; }
+  .has-plate :global(.spot) { width: 1rem; border-width: 3px; }
   .field-band :global(.field-band-pattern) {
     right: 0;
     top: 0;
@@ -46,13 +69,18 @@ const field = FIELDS[color];
   }
   .is-light,
   .is-light :global(h1),
-  .is-light :global(p) {
+  .is-light :global(p),
+  .is-light :global(a) {
     color: var(--color-ink);
   }
   @media (max-width: 760px) {
-    .field-band {
-      padding: 2.5rem 1.25rem 2rem;
-    }
+    .field-band { padding: 2.5rem 1.25rem 2rem; }
+    .has-plate, .has-world { padding-bottom: 0; }
+    .has-plate { display: block; padding-right: 1.25rem; padding-top: 0; }
+    .has-plate .field-band-body { padding: 2rem 0 0; }
+    .has-plate :global(.field-band-plate),
+    .has-world :global(.field-band-plate) { width: calc(100% + 2.5rem); margin: 1rem -1.25rem 0; }
+    .has-world :global(.spot) { width: 0.5rem; }
     .field-band :global(.field-band-pattern) {
       width: 100%;
       height: 70%;

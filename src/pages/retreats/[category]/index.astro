@@ -1,15 +1,13 @@
 ---
-import { listingImages } from "../../../lib/images";
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import FieldBand from '../../../components/FieldBand.astro';
 import { CATEGORY_FIELD } from '../../../lib/pattern';
-import ListingCard from '../../../components/ListingCard.astro';
-import FindOperator from '../../../components/FindOperator.astro';
-import ListingStrip from '../../../components/ListingStrip.astro';
+import { placeOf } from '../../../lib/plates';
+import RetreatList from '../../../components/RetreatList.astro';
+import { byDefault, isOffered } from '../../../lib/listing-facts';
 import NewsletterSignup from '../../../components/NewsletterSignup.astro';
-import FilterBar from '../../../components/FilterBar.astro';
 import FAQComponent from '../../../components/FAQ.astro';
 import SourcesList from '../../../components/SourcesList.astro';
 import { RETREAT_CATEGORIES } from '../../../lib/site';
@@ -26,13 +24,7 @@ const copy = CATEGORY_COPY[category!] ?? { intro: meta.description, faq: [] };
 const pageTitleText = copy.seoTitle ?? `${meta.label} — Legal Retreat Directory`;
 const pageDescription = copy.seoDescription ?? meta.description;
 
-const listings = (await getCollection('listings')).filter((entry) =>
-  entry.data.categories.includes(category as any),
-);
-// Hubs that show a short listing strip straight after the intro. /retreats/ayahuasca/ is left out
-// until its December 2026 title test has been judged (ops/site-changes.md).
-const showStrip = ['psilocybin', 'breathwork'].includes(category!) && listings.length > 0;
-const destinationSlugs = [...new Set(listings.map((l) => l.data.destinationSlug))];
+const listings = (await getCollection('listings')).filter((entry) => isOffered(entry) && entry.data.categories.includes(category as any)).sort(byDefault);
 
 const relatedGuides = (await getCollection('guides', (entry) => !entry.data.draft))
   .filter((g) => g.data.cluster === 'retreats' || g.data.cluster === 'legal')
@@ -49,7 +41,7 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
 >
   <Breadcrumbs items={[{ name: 'Retreats', path: '/retreats/' }, { name: meta.label, path: `/retreats/${meta.slug}/` }]} />
 
-  <FieldBand seed={`category-${meta.slug}`} color={CATEGORY_FIELD[meta.slug]}>
+  <FieldBand seed={`category-${meta.slug}`} color={CATEGORY_FIELD[meta.slug]} plate={listings.length > 0 ? 'world' : undefined} points={listings.map(placeOf)}>
     <h1 class="font-serif text-4xl sm:text-5xl">{meta.label}</h1>
     <p class="mt-4 max-w-3xl text-[1.1rem]">{copy.intro}</p>
     {copy.guideLinks && copy.guideLinks.length > 0 && (
@@ -65,71 +57,39 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
     )}
   </FieldBand>
 
-  {showStrip && (
-    <section class="mx-auto max-w-[1360px] px-4 pb-10 sm:px-6 lg:px-10">
-      <ListingStrip listings={listings} legalAnchor={copy.legalNote && 'legal-status-heading'} />
-    </section>
-  )}
-
-  {copy.legalNote && (
-    <section class="mx-auto max-w-3xl px-4 pb-10 sm:px-6 lg:px-8" aria-labelledby="legal-status-heading">
-      <div class="border-2 border-charcoal bg-white p-6">
-        <h2 id="legal-status-heading" class="font-serif text-2xl">Legal status</h2>
-        <div class="mt-3 space-y-3 text-charcoal-soft">
-          {copy.legalNote.paragraphs.map((p) => <p>{p}</p>)}
-        </div>
-        <p class="mt-4 text-sm">
-          <a href="/guides/australians-legal-guide-to-psychedelic-retreats-2026/" class="text-forest-600 underline">Australians' legal guide to psychedelic retreats</a>
-        </p>
-        <div class="mt-6">
-          <SourcesList sources={copy.legalNote.sources} />
-        </div>
-      </div>
-    </section>
-  )}
-
-  {listings.length > 0 && (
-    <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-      <FindOperator
-        listings={showStrip ? [] : listings.slice(0, 6).map((l) => ({ slug: l.id, name: l.data.name, country: l.data.country }))}
-        listingsAnchor="listings"
-      />
-    </section>
-  )}
-
-  <section class="mx-auto max-w-[1360px] px-4 pb-8 sm:px-6 lg:px-10">
-    <FilterBar destinationSlugs={destinationSlugs} />
-  </section>
-
-  <section id="listings" class="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6 lg:px-10">
-    <h2 class="sr-only">Listings</h2>
+  <section id="listings" class="wrap pb-16">
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <h2 class="text-3xl">{listings.length} {listings.length === 1 ? 'retreat' : 'retreats'} to compare</h2>
+      {copy.legalNote && <a href="#legal-status-heading" class="more">Is it legal? Read this first</a>}
+    </div>
     {listings.length === 0 ? (
-      <p class="rounded-lg border border-line bg-white p-6 text-sm text-charcoal-soft">
-        We don't have listings in this category live yet — check back soon, or{' '}
-        <a href="/for-operators/" class="text-forest-600 underline">let us know if you run one</a>.
+      <p>
+        We don't list any retreats of this type yet. <a href="/retreats/" class="underline">See all retreats</a>, or{' '}
+        <a href="/for-operators/" class="underline">tell us if you run one</a>.
       </p>
     ) : (
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {listings.map((listing, i) => (
-          <ListingCard
-            index={i}
-            slug={listing.id}
-            name={listing.data.name}
-            mode={listing.data.mode}
-            categoryLabel={meta.label}
-            country={listing.data.country}
-            destinationSlug={listing.data.destinationSlug}
-            region={listing.data.region}
-            priceBandAUD={listing.data.priceBandAUD}
-            durationDays={listing.data.durationDays}
-            featuredTier={listing.data.featuredTier}
-            claimed={listing.data.claimed}
-            image={listing.data.mode === "standard" ? listingImages(listing.data.images, listing.data.name)[0]?.src : undefined}
-          />
-        ))}
-      </div>
+      <RetreatList listings={listings} />
     )}
   </section>
+
+  {copy.legalNote && (
+    <section class="wrap pb-16" aria-labelledby="legal-status-heading">
+      <div class="grid gap-x-12 gap-y-4 border-t-2 border-ink pt-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <h2 id="legal-status-heading" class="scroll-mt-28 text-3xl">Legal status</h2>
+        <div class="max-w-[48rem]">
+          <div class="space-y-3 leading-relaxed">
+            {copy.legalNote.paragraphs.map((p) => <p>{p}</p>)}
+          </div>
+          <p class="mt-4">
+            <a href="/guides/australians-legal-guide-to-psychedelic-retreats-2026/" class="more">Australians' legal guide to psychedelic retreats</a>
+          </p>
+          <div class="mt-6">
+            <SourcesList sources={copy.legalNote.sources} />
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
 
   {copy.faq.length > 0 && (
     <section class="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8">
@@ -139,12 +99,12 @@ const jsonLd = itemListJsonLd(listings.map((l) => ({ name: l.data.name, path: `/
 
   {relatedGuides.length > 0 && (
     <section class="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-      <h2 class="text-2xl font-medium">Related guides</h2>
-      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      <h2 class="text-3xl">Related guides</h2>
+      <div class="mt-6 grid gap-x-8 sm:grid-cols-3">
         {relatedGuides.map((guide) => (
-          <a href={`/guides/${guide.id}/`} class="rounded-lg border border-line bg-white p-5 shadow-sm transition hover:shadow-md">
-            <h3 class="font-serif text-base font-medium text-forest-900">{guide.data.title}</h3>
-            <p class="mt-2 text-sm text-charcoal-soft">{guide.data.description}</p>
+          <a href={`/guides/${guide.id}/`} class="group border-t-2 border-ink py-5 text-ink no-underline">
+            <h3 class="font-serif text-[1.5rem] leading-tight group-hover:underline group-hover:underline-offset-4">{guide.data.title}</h3>
+            <p class="mt-2 text-charcoal-soft">{guide.data.description}</p>
           </a>
         ))}
       </div>

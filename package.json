@@ -30,7 +30,10 @@
     "@astrojs/check": "^0.9.9",
     "@cloudflare/workers-types": "^5.20260719.1",
     "pagefind": "^1.5.2",
+    "topojson-client": "^3.1.0",
     "typescript": "^6.0.3",
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2",
     "wrangler": "^4.112.0"
   }
 }

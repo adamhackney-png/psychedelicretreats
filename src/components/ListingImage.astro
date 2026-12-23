@@ -1,0 +1,23 @@
+---
+/** A listing's picture: the operator's photo if we have permission for one, otherwise its map plate. */
+import type { CollectionEntry } from 'astro:content';
+import PhotoField from './PhotoField.astro';
+import Plate from './Plate.astro';
+import { listingFacts } from '../lib/listing-facts';
+
+interface Props {
+  listing: CollectionEntry<'listings'>;
+  /** Small thumbnails skip the photo's corner pattern and the map's survey lines. */
+  thumb?: boolean;
+}
+const { listing, thumb = false } = Astro.props;
+const f = listingFacts(listing);
+---
+
+{f.image && thumb ? (
+  <img src={f.image.src} alt="" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+) : f.image ? (
+  <PhotoField src={f.image.src} alt="" seed={listing.id} color={f.color} corner="br" blockW={30} blockH={40} patternW={62} patternH={78} class="aspect-[4/3] w-full" />
+) : (
+  <Plate plate={f.plate} color={f.color} points={[f.place]} cross={!thumb} />
+)}
