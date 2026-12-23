@@ -7,6 +7,7 @@
  */
 import { getCollection, getEntry } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import { isOffered } from '../lib/listing-facts';
 import { CATEGORY_META } from '../lib/site';
 
 interface Props {
@@ -38,7 +39,7 @@ const categoryGuide = guide && !guide.data.draft ? guide : undefined;
 // no promotional framing, so the block only points them to the directory and guide.
 let related: CollectionEntry<'listings'>[] = [];
 if (d.mode === 'standard') {
-  const others = (await getCollection('listings')).filter((l) => l.id !== listing.id && l.data.mode === 'standard');
+  const others = (await getCollection('listings')).filter((l) => l.id !== listing.id && isOffered(l) && l.data.mode === 'standard');
   const score = (l: CollectionEntry<'listings'>) =>
     (l.data.destinationSlug === d.destinationSlug ? 2 : 0) + (l.data.categories.includes(primary) ? 3 : 0);
   related = others
@@ -52,7 +53,7 @@ const links = [
     href: `/destinations/${destination.id}/`,
     label: destination.id === 'australia' ? 'Australia: what is legal and how access works' : `${destination.data.name}: legal status, costs and travel from Australia`,
   },
-  categoryMeta && { href: categoryMeta.path, label: `All ${categoryMeta.label.toLowerCase()} in the directory` },
+  categoryMeta && { href: categoryMeta.path, label: categoryMeta.path.startsWith('/retreats/') ? `All ${categoryMeta.label.toLowerCase()}` : `${categoryMeta.label}: all listings` },
   categoryGuide && { href: `/guides/${categoryGuide.id}/`, label: categoryGuide.data.title },
   d.mode === 'standard' && { href: '/guides/retreat-vetting-checklist-12-questions/', label: '12 questions to ask any operator before you book' },
 ].filter(Boolean) as { href: string; label: string }[];

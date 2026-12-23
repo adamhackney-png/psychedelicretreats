@@ -20,8 +20,19 @@ const listings = defineCollection({
     mapArea: z.string().optional(),
     // The operator's lowest published price, in their own currency, e.g. "€1,990 for 3 days".
     priceFrom: z.string().optional(),
+    // The same price as a number, so retreats can be compared, sorted and filtered in A$ (converted at build
+    // time). Include compulsory extras the operator adds on top, e.g. VAT.
+    priceAmount: z.number().positive().optional(),
+    priceCurrency: z.enum(['AUD', 'USD', 'EUR']).optional(),
+    // Set when there is nothing to book. 'ended' takes the listing out of the directory but keeps its page.
+    availability: z.object({
+      status: z.enum(['none-listed', 'ended']),
+      note: z.string(),
+      checked: z.coerce.date(),
+    }).optional(),
     // Use instead of the durationDays figure when there is more than one length, e.g. "3 or 5 days".
     durationLabel: z.string().optional(),
+    // Older field, only used when there is no priceAmount.
     priceBandAUD: z.enum(['under3k', '3k-6k', '6k-10k', '10kplus']).optional(),
     durationDays: z.number().int().positive().optional(),
     languages: z.array(z.string()).default(['English']),

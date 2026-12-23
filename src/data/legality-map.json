@@ -6,7 +6,9 @@
     "category": "psilocybin",
     "status": "Legal (truffles only)",
     "summary": "Psilocybin-containing truffles are legal for adults to buy, possess, and consume; dried mushrooms are not.",
-    "sourceUrl": "https://retraite-eveil.com/stories-facts/the-legislation-of-magic-truffles-in-the-netherlands-everything-you-need-to-know"
+    "sourceUrl": "https://retraite-eveil.com/stories-facts/the-legislation-of-magic-truffles-in-the-netherlands-everything-you-need-to-know",
+    "level": "yes",
+    "short": "Legal: truffles only"
   },
   {
     "country": "Jamaica",
@@ -15,7 +17,9 @@
     "category": "psilocybin",
     "status": "Legal (never scheduled)",
     "summary": "Psilocybin mushrooms were never added to Jamaica's controlled-substances schedule — cultivation, sale, possession, and use are lawful for adults.",
-    "sourceUrl": "https://www.beckleyretreats.com/blog/is-psilocybin-legal-in-jamaica-understanding-the-laws-around-magic-mushrooms"
+    "sourceUrl": "https://www.beckleyretreats.com/blog/is-psilocybin-legal-in-jamaica-understanding-the-laws-around-magic-mushrooms",
+    "level": "yes",
+    "short": "Legal"
   },
   {
     "country": "Peru",
@@ -24,7 +28,9 @@
     "category": "ayahuasca",
     "status": "Legal (traditional ceremonial use protected)",
     "summary": "Traditional ayahuasca ceremony is legally protected via a UN convention reservation and a 2008 cultural-heritage declaration. No centre-licensing system exists.",
-    "sourceUrl": "https://www.iceers.org/peru/"
+    "sourceUrl": "https://www.iceers.org/peru/",
+    "level": "yes",
+    "short": "Legal: traditional ceremony"
   },
   {
     "country": "Costa Rica",
@@ -33,7 +39,9 @@
     "category": "ayahuasca",
     "status": "Ambiguous",
     "summary": "Ayahuasca isn't specifically scheduled, but its active compound DMT is controlled. Costa Rica's Ministry of Health issued a public health warning in Jan 2025.",
-    "sourceUrl": "https://ticotimes.net/2025/01/28/costa-rica-issues-health-warning-on-ayahuasca-ibogaine-use"
+    "sourceUrl": "https://ticotimes.net/2025/01/28/costa-rica-issues-health-warning-on-ayahuasca-ibogaine-use",
+    "level": "unclear",
+    "short": "Unclear"
   },
   {
     "country": "Oregon, USA",
@@ -42,7 +50,9 @@
     "category": "psilocybin",
     "status": "Legal (state-regulated)",
     "summary": "Oregon operates a fully state-licensed and regulated psilocybin facilitator model under Measure 109 — a different legal basis to every other jurisdiction on this map.",
-    "sourceUrl": "https://www.oregon.gov/oha/ph/preventionwellness/pages/oregon-psilocybin-services.aspx"
+    "sourceUrl": "https://www.oregon.gov/oha/ph/preventionwellness/pages/oregon-psilocybin-services.aspx",
+    "level": "yes",
+    "short": "Legal: licensed centres"
   },
   {
     "country": "Australia",
@@ -51,6 +61,8 @@
     "category": "psilocybin",
     "status": "Prohibited except via TGA Authorised Prescriber pathway",
     "summary": "Recreational psilocybin and MDMA use is illegal. Clinical access exists only via the TGA's narrow Authorised Prescriber scheme for specific conditions.",
-    "sourceUrl": "https://www.tga.gov.au/resources/explore-topic/mdma-and-psilocybine-hub"
+    "sourceUrl": "https://www.tga.gov.au/resources/explore-topic/mdma-and-psilocybine-hub",
+    "level": "no",
+    "short": "Illegal without a prescriber"
   }
 ]

@@ -7,12 +7,14 @@ import CategoryTile from '../components/CategoryTile.astro';
 import WorldHero from '../components/WorldHero.astro';
 import { RETREAT_CATEGORIES, isRetreatCategory } from '../lib/site';
 import { placeOf } from '../lib/plates';
+import { isOffered } from '../lib/listing-facts';
 import { CHECKS } from '../lib/checks';
 
-const retreats = await getCollection('listings', (entry) => entry.data.mode === 'standard' && entry.data.categories.some(isRetreatCategory));
+const retreats = await getCollection('listings', (entry) => entry.data.mode === 'standard' && isOffered(entry) && entry.data.categories.some(isRetreatCategory));
 
-// One retreat per country, photos first, then the most recently updated. Six cards in all.
-const best = [...retreats].sort(
+// One retreat per country, photos first, then the most recently updated, plus a San Pedro one from Peru. Never one
+// with no dates to book, and never a therapist who also offers breathwork.
+const best = retreats.filter((l) => !l.data.availability && l.data.categories[0] !== 'integration').sort(
   (a, b) => Number(b.data.images.length > 0) - Number(a.data.images.length > 0) || Number(!!placeOf(b)) - Number(!!placeOf(a)) || b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf() || a.id.localeCompare(b.id),
 );
 const firsts = best.filter((l, i) => best.findIndex((o) => o.data.destinationSlug === l.data.destinationSlug) === i);
@@ -35,7 +37,7 @@ const latestNews = (await getCollection('news'))
 
   <section class="wrap py-16 md:py-24">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <h2 class="section-title">A retreat from each country</h2>
+      <h2 class="section-title">Six to start with</h2>
       <a href="/retreats/" class="more">See all {retreats.length} retreats</a>
     </div>
     <div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
@@ -74,24 +76,24 @@ const latestNews = (await getCollection('news'))
     <h2 class="section-title">Browse by type</h2>
     <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3">
       {RETREAT_CATEGORIES.map((cat) => (
-        <CategoryTile slug={cat.slug} href={`/retreats/${cat.slug}/`} label={cat.label} description={cat.description} />
+        <CategoryTile slug={cat.slug} href={`/retreats/${cat.slug}/`} label={cat.label} description={cat.description} count={retreats.filter((l) => l.data.categories.includes(cat.slug as any)).length} />
       ))}
     </div>
     <div class="mt-10 grid gap-x-8 sm:grid-cols-2">
       <a href="/clinics/ketamine/" class="group block border-t-2 border-ink py-5 text-ink no-underline">
         <h3 class="font-serif text-[1.5rem] leading-tight group-hover:underline group-hover:underline-offset-4">Ketamine clinics in Australia</h3>
-        <p class="mt-1.5 text-charcoal-soft">Australian clinical ketamine services — factual, neutral-mode listings.</p>
+        <p class="mt-1.5 text-charcoal-soft">Australian clinical ketamine services — facts and a contact link only.</p>
       </a>
       <a href="/clinics/psychedelic-assisted-therapy/" class="group block border-t-2 border-ink py-5 text-ink no-underline">
         <h3 class="font-serif text-[1.5rem] leading-tight group-hover:underline group-hover:underline-offset-4">Psychedelic-assisted therapy in Australia</h3>
-        <p class="mt-1.5 text-charcoal-soft">Authorised prescriber pathway services — factual, neutral-mode listings.</p>
+        <p class="mt-1.5 text-charcoal-soft">Authorised prescriber pathway services — facts and a contact link only.</p>
       </a>
     </div>
   </section>
 
   <section class="wrap pb-16 md:pb-24">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <h2 class="section-title">Latest news</h2>
+      <h2 class="section-title">News from {latestNews[0].data.publishedAt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</h2>
       <a href="/news/" class="more">All news</a>
     </div>
     <div class="mt-10 border-t-2 border-ink">

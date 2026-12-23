@@ -82,9 +82,11 @@ The triangles and squares now draw real coastlines. `scripts/build-plates.mjs` t
 ## Components (src/components/)
 
 - **Buttons** `.btn`: black, square, 46px high, bold 15px; hover turns cobalt. No rounded or ghost variants.
-- **Directory row** `ListingRow.astro` (lists people compare), **listing card** `ListingCard.astro` (a few picks), **category tile** `CategoryTile.astro`, **filter bar** `FilterBar.astro`.
+- **Directory row** `ListingRow.astro` (lists people compare), **listing card** `ListingCard.astro` (a few picks), **category tile** `CategoryTile.astro` (with its retreat count).
+- **Retreat list** `RetreatList.astro`: rows with filters, numbered map markers that filter the list, and a side-by-side table for up to three. Used on /retreats/ and every category page, so change it once. Rows never carry their own map.
+- **Gaps are named**: wherever the six marks appear, say which details weren't found.
 - **Trust and compliance blocks** (always keep): `DisclaimerBlock`, `LegalStatusPanel`, `CrisisSupportNote`, `VettingChecklist`, `SourcesList`, `PriceFootnote`, `AudPrice`, `ClinicExplainer`.
-- **Forms**: `EnquiryForm`, `ClaimBanner`, `FindOperator`, `NewsletterSignup` (Turnstile on submit forms).
+- **Forms**: `EnquiryForm`, `ClaimBanner`, `NewsletterSignup` (Turnstile on submit forms).
 - **Navigation**: `Header`, `Footer`, `Breadcrumbs`, `TOC`, `FAQ`.
 - **Fields and art**: `FieldBand`, `FieldArt`, `PhotoField`, `Pattern`.
 

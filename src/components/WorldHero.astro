@@ -36,7 +36,7 @@ const stops = Object.entries(SPOTS)
       name: dest.data.name.replace(', USA', ''),
       count: listings.filter((l) => l.data.destinationSlug === slug).length,
       // Australia's retreats are breathwork, not psychedelic: say so wherever they're counted.
-      noun: listings.every((l) => l.data.destinationSlug !== slug || l.data.categories[0] === 'breathwork') ? 'breathwork retreat' : 'retreat',
+      noun: listings.every((l) => l.data.destinationSlug !== slug || l.data.categories.includes('breathwork')) ? 'breathwork retreat' : 'retreat',
       km: kmFromSydney(spot.at),
       ...p,
       side: spot.side,
@@ -46,6 +46,8 @@ const stops = Object.entries(SPOTS)
   })
   .filter((s) => s.count > 0)
   .sort((a, b) => b.count - a.count);
+// Every Australian retreat we list is breathwork; psychedelic retreats aren't legal here.
+const psychedelic = listings.filter((l) => l.data.destinationSlug !== 'australia').length;
 const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 ---
 
@@ -54,7 +56,7 @@ const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
     <h1 class="display text-white">Legal psychedelic retreats, mapped for Australians</h1>
     <div class="intro">
       <p>
-        {listings.length} retreats in {NUMBER[stops.length] ?? stops.length} countries. For each one, we record what the operator says about the law, medical
+        {psychedelic} psychedelic and {listings.length - psychedelic} breathwork retreats in {NUMBER[stops.length] ?? stops.length} countries. For each one, we record what the operator says about the law, medical
         screening, emergencies and price, and what we couldn't find.
       </p>
       <form action="/search/" method="get">
@@ -62,7 +64,7 @@ const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
         <input id="hero-search" type="text" name="q" placeholder="Search a place or retreat" />
         <button type="submit">Search</button>
       </form>
-      <p class="quiz"><a href="/tools/retreat-match/">Not sure? Answer 8 questions</a></p>
+      <p class="quiz"><a href="/tools/retreat-match/">Not sure? Answer 4 questions</a></p>
     </div>
   </div>
 

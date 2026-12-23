@@ -1,87 +1,103 @@
 ---
-/** One line of the directory: picture, name, length, price and what the operator publishes, in fixed columns. */
+/** One line of a list: name, length, price in A$ and what the operator publishes, in fixed columns. */
 import type { CollectionEntry } from 'astro:content';
-import ListingImage from './ListingImage.astro';
 import Marks from './Marks.astro';
 import { listingFacts } from '../lib/listing-facts';
-import { statedCount } from '../lib/checks';
+import { missingNames, statedCount } from '../lib/checks';
 
 interface Props {
   listing: CollectionEntry<'listings'>;
+  /** Adds the Compare tick box; only useful inside RetreatList, which holds the comparison. */
+  compare?: boolean;
 }
 
-const { listing } = Astro.props;
+const { listing, compare = false } = Astro.props;
 const d = listing.data;
 const f = listingFacts(listing);
 const standard = d.mode === 'standard';
+const missing = missingNames(d.vetting);
 ---
 
-{/* Outer element carries no display utility so FilterBar's `hidden` toggle always wins. */}
 <li
-  class="listing-card"
+  class:list={['listing-row', compare && 'can-compare']}
   data-listing={listing.id}
   data-categories={d.categories.join(' ')}
   data-country={d.country}
-  data-destination={d.destinationSlug}
-  data-price-band={d.priceBandAUD ?? ''}
+  data-aud={f.aud ?? ''}
   data-duration-days={d.durationDays ?? ''}
-  data-updated={d.updatedAt.valueOf()}
   data-stated={statedCount(d.vetting)}
 >
   <a href={f.href} class:list={['row', !standard && 'is-neutral']}>
-    {standard && <span class="pic"><ListingImage listing={listing} thumb /></span>}
-    <span class="who">
-      <h3 class="name">{d.name}</h3>
-      <span class="where">{f.location}</span>
-      <span class="kind">{f.category}</span>
+    <span class:list={['who', f.image && 'has-photo']}>
+      {f.image && <img src={f.image.src} alt="" loading="lazy" />}
+      <span>
+        {d.featuredTier && <span class="paid">{d.featuredTier === 'premium' ? 'Premium partner (paid)' : 'Featured (paid)'}</span>}
+        <h3 class="name">{d.name}</h3>
+        <span class="where">{f.location}</span>
+        <span class="kind">{f.category}</span>
+        {d.availability && <span class="notice">{d.availability.status === 'ended' ? 'No longer offered' : 'No upcoming dates listed'}</span>}
+      </span>
     </span>
     {standard ? (
       <>
-        <span class="fact length">{f.duration ?? 'Length not listed'}</span>
-        <span class="fact price">{f.price ?? (d.vetting.pricingDisclosed === 'stated' ? 'Price on their site' : 'Price not found')}</span>
-        <span class="fact found"><Marks vetting={d.vetting} /><span>{statedCount(d.vetting)} of 6 found</span></span>
+        <span class="fact">{f.duration ?? 'Length not listed'}</span>
+        <span class="fact">
+          {f.audLabel ? <><strong>{f.audLabel}</strong><small>{f.priceNote}</small></> : <span>{d.vetting.pricingDisclosed === 'stated' ? 'Price on their site' : 'Price not found'}</span>}
+        </span>
+        <span class="fact found">
+          <Marks vetting={d.vetting} />
+          <small>{missing ? `Not found: ${missing}` : 'All six details found'}</small>
+        </span>
       </>
     ) : (
-      <span class="fact note">Australian clinical service: factual listing only, not affiliated</span>
+      <span class="fact note">Australian clinical service: facts only, not affiliated</span>
     )}
   </a>
+  {compare && <label class="pick"><input type="checkbox" data-compare={listing.id} /> Compare<span class="sr-only"> {d.name}</span></label>}
 </li>
 
 <style>
+  .listing-row { border-bottom: 1px solid var(--color-ink); }
+  .can-compare { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; align-items: center; }
+  .listing-row.hidden { display: none; }
   .row {
     display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr) 7rem 10rem 7.5rem;
-    gap: 1.5rem;
-    align-items: center;
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--color-ink);
+    grid-template-columns: minmax(0, 1fr) 6.5rem 10.5rem 11.5rem;
+    gap: 1.25rem;
+    align-items: start;
+    padding: 1.125rem 0;
     color: var(--color-ink);
     text-decoration: none;
-    transition: background-color 0.15s;
   }
   .row.is-neutral { grid-template-columns: minmax(0, 1fr) 24.5rem; }
-  .row:hover { background: var(--color-cream-dark); }
   .row:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .who { display: block; }
+  .has-photo { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; }
+  .has-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; }
   .name { font-size: 1.5rem; line-height: 1.1; }
-  .where, .kind { display: block; font-size: 0.9375rem; line-height: 1.4; }
-  .where { margin-top: 0.375rem; color: var(--color-charcoal-soft); }
-  .kind { font-weight: 600; }
-  .fact { font-size: 0.9375rem; line-height: 1.4; }
-  .found { display: grid; gap: 0.375rem; }
-  .note { color: var(--color-charcoal-soft); }
-  @media (max-width: 1279px) {
-    .row { grid-template-columns: 8rem minmax(0, 1fr) 9.5rem; column-gap: 1.25rem; row-gap: 0.25rem; }
-    .pic { grid-row: 1 / 4; }
-    .who { grid-row: 1 / 4; }
-    .length, .price, .found { grid-column: 3; }
-    .row.is-neutral { grid-template-columns: minmax(0, 1fr); }
+  .where, .kind, .notice, .paid, small { display: block; font-size: 0.9375rem; line-height: 1.4; }
+  .where { margin-top: 0.375rem; }
+  .where, .fact small, .note { color: var(--color-charcoal-soft); }
+  .kind, .paid { font-weight: 600; }
+  .notice { color: var(--color-tomato); font-weight: 600; }
+  .fact { padding-top: 0.25rem; font-size: 0.9375rem; line-height: 1.4; }
+  .fact strong { font-size: 1.0625rem; font-weight: 600; }
+  .found small { margin-top: 0.25rem; }
+  .pick { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-height: 2.75rem; font-size: 0.9375rem; cursor: pointer; }
+  .pick input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-ink); }
+  @media (max-width: 1279px) and (min-width: 640px) {
+    .row { grid-template-columns: minmax(0, 1fr) 6rem 9.5rem 10.5rem; gap: 1rem; }
   }
-  @media (max-width: 639px) {
-    .row { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; align-items: start; }
-    .pic { grid-row: 1 / 5; padding-top: 0.25rem; }
-    .who { grid-row: auto; }
-    .length, .price, .found { grid-column: 2; }
-    .found { display: flex; align-items: center; }
-    .name { font-size: 1.375rem; }
+  @media (max-width: 899px) {
+    .can-compare { grid-template-columns: minmax(0, 1fr); }
+    .row, .row.is-neutral { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem 1rem; }
+    .can-compare .row { padding-bottom: 0.25rem; }
+    .who, .found, .note { grid-column: 1 / -1; }
+    .fact { padding-top: 0; }
+    .fact:nth-child(3) { grid-column: 1; grid-row: 2; }
+    .fact:nth-child(2) { grid-column: 2; grid-row: 2; }
+    .has-photo { grid-template-columns: minmax(0, 1fr); }
+    .has-photo img { aspect-ratio: 16 / 9; }
+    .pick { justify-content: flex-start; }
   }
 </style>

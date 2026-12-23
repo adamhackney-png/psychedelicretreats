@@ -27,7 +27,7 @@ const spots = points.filter((p): p is LatLon => !!p).map((p) => project(plate, p
   style={`background-color:${field.bg};background-image:url(/plates/${plate}-${field.ink}.svg)`}
   role={label ? 'img' : undefined}
   aria-label={label}
-  aria-hidden={label ? undefined : 'true'}
+  aria-hidden={label || Astro.slots.has('default') ? undefined : 'true'}
 >
   {cross && spots[0] && (
     <>

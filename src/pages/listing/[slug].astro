@@ -1,6 +1,6 @@
 ---
 import { sourceLabel } from '../../lib/source-label';
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import VettingChecklist from '../../components/VettingChecklist.astro';
@@ -16,7 +16,7 @@ import { listingImages } from '../../lib/images';
 import ListingNextSteps from '../../components/ListingNextSteps.astro';
 import { CATEGORY_FIELD, FIELDS } from '../../lib/pattern';
 import { listingFacts } from '../../lib/listing-facts';
-import { kmFromSydney } from '../../lib/plates';
+import { missingNames } from '../../lib/checks';
 import { CATEGORY_META } from '../../lib/site';
 import { articleJsonLd } from '../../lib/seo';
 
@@ -39,12 +39,17 @@ const f = listingFacts(listing);
 const { location, duration, price } = f;
 const images = listingImages(d.images, d.name);
 const isStandard = d.mode === 'standard';
+const missing = missingNames(d.vetting);
+const destination = await getEntry('destinations', d.destinationSlug);
+// The destination summaries are about psilocybin and ayahuasca, so only those listings quote them.
+const law = destination && ['psilocybin', 'ayahuasca'].includes(d.categories[0]) ? destination.data.legalStatus.summary : undefined;
 const facts = [
+  ['Price', f.priceFull ?? price],
   ['Length', duration],
-  ['Price', price],
   ['Largest group', d.groupSizeMax && `${d.groupSizeMax} people`],
   ['Languages', d.languages.join(', ')],
-  ['From Sydney', f.place && d.country !== 'Australia' && `${kmFromSydney(f.place).toLocaleString('en-AU')} km in a straight line`],
+  ['Not found', missing && missing[0].toUpperCase() + missing.slice(1)],
+  ['Page updated', d.updatedAt.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })],
 ].filter(([, value]) => value) as [string, string][];
 // Listings that take enquiries here show the form instead of a button.
 const cta = !isStandard || (d.enquiryEnabled && !d.affiliateUrl)
@@ -83,7 +88,7 @@ const jsonLd = articleJsonLd({
       </div>
 
       {isStandard && (
-        <div class="lead-art">
+        <div class:list={['lead-art', !f.image && 'is-map']}>
           {d.images.length > 0 ? (
             <PhotoField src={images[0].src} alt={images[0].alt} seed={listing.id} color={CATEGORY_FIELD[d.categories[0]]} corner="br" loading="eager" class="aspect-[4/3] w-full" />
           ) : (
@@ -93,6 +98,9 @@ const jsonLd = articleJsonLd({
       )}
 
       <div class="lead-facts">
+        {d.availability && (
+          <p class="notice"><strong>{d.availability.status === 'ended' ? 'No longer offered.' : 'Nothing to book right now.'}</strong> {d.availability.note} Checked {d.availability.checked.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+        )}
         {isStandard && (
           <dl class="facts">
             {facts.map(([term, value]) => (
@@ -101,14 +109,19 @@ const jsonLd = articleJsonLd({
                 <dd>{value}</dd>
               </div>
             ))}
+            {law && (
+              <div>
+                <dt>The law there</dt>
+                <dd class="law">{law} <a href={`/destinations/${d.destinationSlug}/`} class="underline underline-offset-4">Read more</a></dd>
+              </div>
+            )}
           </dl>
         )}
         {!isStandard ? (
           <div class="border-t-2 border-ink pt-4">
             <p class="font-semibold">Contact</p>
             <p class="mt-2 max-w-[40rem] text-charcoal-soft">
-              This is a neutral-mode listing for an Australian clinical service. We do not display pricing, calls
-              to action, or promotional content for these services.
+              This is an Australian clinical service, so we give facts and a link only: no prices and no promotion.
             </p>
             <a href={d.website} target="_blank" rel="noopener noreferrer" data-outbound="clinic" data-listing={listing.id} class="mt-3 inline-block underline underline-offset-4">
               Visit official service page
@@ -134,7 +147,7 @@ const jsonLd = articleJsonLd({
         ) : (
           <p class="mt-6"><a href="#enquire" class="btn min-h-14 w-full sm:w-auto sm:min-w-72">Send an enquiry</a></p>
         )}
-        {isStandard && price && <p class="mt-3 text-[0.9375rem] text-charcoal-soft">Based on the operator's published price. Check it before you book.</p>}
+        {isStandard && price && <p class="mt-3 text-[0.9375rem] text-charcoal-soft">The operator's lowest published price{d.priceCurrency && d.priceCurrency !== 'AUD' && ', converted to Australian dollars'}. Check it before you book.</p>}
       </div>
     </header>
 
@@ -205,12 +218,12 @@ const jsonLd = articleJsonLd({
     )}
   </div>
 
-  {/* Phones only: keeps the button in reach whenever the main one is off screen. */}
+  {/* Phones only: keeps the button in reach once the one near the top has scrolled away. */}
   {cta && (
     <div id="listing-bar" class="fixed inset-x-0 bottom-0 z-40 border-t border-ink bg-paper px-4 py-3 lg:hidden" hidden>
       <div class="flex items-center justify-between gap-4">
         <p class="min-w-0 text-sm leading-tight">
-          {price && <span class="block font-semibold">{price}</span>}
+          {price && <span class="block font-semibold">{f.audLabel ?? price}</span>}
           {cta.kind === 'affiliate' && <span class="block text-xs text-charcoal-soft">Referral link</span>}
         </p>
         <a href={cta.href} target="_blank" rel={cta.rel} data-outbound={cta.kind} data-listing={listing.id} class="btn flex-none">
@@ -225,11 +238,11 @@ const jsonLd = articleJsonLd({
     const mainCta = document.getElementById('listing-cta');
     const footer = document.querySelector('footer');
     if (bar && mainCta) {
-      let away = false;
+      let past = false;
       let atFooter = false;
-      const update = () => { bar.hidden = !away || atFooter; };
+      const update = () => { bar.hidden = !past || atFooter; };
       new IntersectionObserver(([entry]) => {
-        away = !entry.isIntersecting;
+        past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
         update();
       }).observe(mainCta);
       if (footer) {
@@ -264,8 +277,12 @@ const jsonLd = articleJsonLd({
   }
   .facts dt { color: var(--color-charcoal-soft); }
   .facts dd { font-weight: 600; }
+  .facts .law { font-weight: 400; }
+  .notice { margin-bottom: 1.25rem; padding: 0.875rem 1rem; background: var(--color-marigold); }
   @media (max-width: 899px) {
     .lead, .lead.is-neutral { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 0; }
     .lead-art, .lead-facts, .lead-text { grid-column: 1; grid-row: auto; }
+    /* A photo leads on phones; a map follows the facts so the button is close to the top. */
+    .lead-art.is-map { order: 3; }
   }
 </style>

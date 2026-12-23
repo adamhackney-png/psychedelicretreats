@@ -12,4 +12,7 @@ export const CHECKS: { key: keyof Vetting; label: string; short: string; ask: st
   { key: 'pricingDisclosed', label: 'Pricing disclosed upfront', short: 'Price', ask: 'What does it cost in full, and what is extra?' },
 ];
 
+/** The checks we couldn't find published, named in plain words: "legal basis, emergency plan". */
+export const missingNames = (v: Vetting) => CHECKS.filter((c) => v[c.key] !== 'stated').map((c) => c.short.toLowerCase()).join(', ');
+
 export const statedCount = (v: Vetting) => CHECKS.filter((c) => v[c.key] === 'stated').length;

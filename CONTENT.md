@@ -53,7 +53,10 @@ as JSX comments, or omit the field entirely until it's verified.
 | `destinationSlug` | string | yes | Must match a slug in `src/content/destinations/` for the destination page to link back (or `australia` for domestic listings — no destination page required for that one to exist yet). |
 | `country` | string | yes | Display country. |
 | `region` | string | no | City/region shown alongside country. |
-| `priceBandAUD` | enum | no | One of `under3k`, `3k-6k`, `6k-10k`, `10kplus`. **Omit for neutral-mode listings** (rule 3). Omit entirely rather than guess if you don't have a sourced AUD figure — see cost guide TODO-ADAM pattern in existing listings. |
+| `priceFrom` | string | no | The operator's lowest published price in their own currency, with what it buys: `US$1,850 for 7 days`. **Omit for neutral-mode listings** (rule 3). It must also appear in the listing body with its source. |
+| `priceAmount` | number | no | The same price as a number, including any compulsory extra (tax, truffles, ceremony). Drives the A$ figure, price filter, quiz and destination cost tables. |
+| `priceCurrency` | `AUD` \| `USD` \| `EUR` | no | Currency of `priceAmount`. If the operator only writes "$", use `USD` and add "currency not named" to `priceFrom`. |
+| `availability` | object | no | Only when there is nothing to book. `status`: `none-listed` (no upcoming dates) or `ended` (operator says it has stopped; leaves every list and count, page stays). `note`: one plain sentence. `checked`: date you looked. Remove it when dates return. |
 | `durationDays` | positive integer | no | Typical retreat length. |
 | `languages` | array of string | no | Defaults to `["English"]`. |
 | `groupSizeMax` | positive integer | no | |

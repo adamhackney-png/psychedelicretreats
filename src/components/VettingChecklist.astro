@@ -12,7 +12,7 @@ const toAsk = CHECKS.filter((c) => vetting[c.key] === 'unverified');
 ---
 
 <section class="border-2 border-ink bg-white p-5" aria-labelledby="vetting-heading">
-  <h2 id="vetting-heading" class="text-2xl">Vetting checklist</h2>
+  <h2 id="vetting-heading" class="text-2xl">What the operator publishes</h2>
   <p class="mt-1 font-semibold">{statedCount(vetting)} of {CHECKS.length} details found</p>
   <ul class="mt-4">
     {CHECKS.map((c) => (
@@ -21,7 +21,7 @@ const toAsk = CHECKS.filter((c) => vetting[c.key] === 'unverified');
           {vetting[c.key] === 'stated' ? <path d="M0 0h12v12H0z" fill="currentColor" /> : <path d="M1 11V1.8L10.2 11z" fill="none" stroke="currentColor" stroke-width="1.2" />}
         </svg>
         <span>{c.label}</span>
-        <span class="text-charcoal-soft">{vetting[c.key] === 'stated' ? 'Stated' : 'Not yet verified'}</span>
+        <span class="text-charcoal-soft">{vetting[c.key] === 'stated' ? 'Stated' : 'Not found'}</span>
       </li>
     ))}
   </ul>
@@ -34,8 +34,8 @@ const toAsk = CHECKS.filter((c) => vetting[c.key] === 'unverified');
     </div>
   )}
   <p class="mt-5 text-[0.9375rem] leading-relaxed text-charcoal-soft">
-    Self-reported by the operator's public materials and reviewed by us where possible. "Stated" means the
-    operator publicly discloses this; it is not independent verification.
+    "Stated" means the operator says this publicly. We haven't independently verified it. "Not found" means we
+    couldn't find it when we last looked, so ask them.
   </p>
 </section>
 
