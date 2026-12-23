@@ -99,7 +99,7 @@ const jsonLd = articleJsonLd({
 
       <div class="lead-facts">
         {d.availability && (
-          <p class="notice"><strong>{d.availability.status === 'ended' ? 'No longer offered.' : 'Nothing to book right now.'}</strong> {d.availability.note} Checked {d.availability.checked.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+          <p class="notice"><strong>{{ ended: 'No longer offered.', 'none-listed': 'Nothing to book right now.', 'site-offline': 'The operator’s website is offline.' }[d.availability.status]}</strong> {d.availability.note} Checked {d.availability.checked.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
         )}
         {isStandard && (
           <dl class="facts">

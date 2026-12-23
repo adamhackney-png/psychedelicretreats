@@ -8,14 +8,15 @@ import WorldHero from '../components/WorldHero.astro';
 import { RETREAT_CATEGORIES, isRetreatCategory } from '../lib/site';
 import { placeOf } from '../lib/plates';
 import { isOffered } from '../lib/listing-facts';
-import { CHECKS } from '../lib/checks';
+import { CHECKS, statedCount } from '../lib/checks';
 
 const retreats = await getCollection('listings', (entry) => entry.data.mode === 'standard' && isOffered(entry) && entry.data.categories.some(isRetreatCategory));
 
-// One retreat per country, photos first, then the most recently updated, plus a San Pedro one from Peru. Never one
+// One retreat per country, photos first, then the most details found, then the most recently
+// updated, plus a San Pedro one from Peru. Never one
 // with no dates to book, and never a therapist who also offers breathwork.
 const best = retreats.filter((l) => !l.data.availability && l.data.categories[0] !== 'integration').sort(
-  (a, b) => Number(b.data.images.length > 0) - Number(a.data.images.length > 0) || Number(!!placeOf(b)) - Number(!!placeOf(a)) || b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf() || a.id.localeCompare(b.id),
+  (a, b) => Number(b.data.images.length > 0) - Number(a.data.images.length > 0) || Number(!!placeOf(b)) - Number(!!placeOf(a)) || statedCount(b.data.vetting) - statedCount(a.data.vetting) || b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf() || a.id.localeCompare(b.id),
 );
 const firsts = best.filter((l, i) => best.findIndex((o) => o.data.destinationSlug === l.data.destinationSlug) === i);
 const featured = [...firsts, ...best.filter((l) => !firsts.includes(l) && l.data.destinationSlug === 'peru' && l.data.categories[0] !== firsts.find((f) => f.data.destinationSlug === 'peru')?.data.categories[0])].slice(0, 6);

@@ -35,7 +35,7 @@ const missing = missingNames(d.vetting);
         <h3 class="name">{d.name}</h3>
         <span class="where">{f.location}</span>
         <span class="kind">{f.category}</span>
-        {d.availability && <span class="notice">{d.availability.status === 'ended' ? 'No longer offered' : 'No upcoming dates listed'}</span>}
+        {d.availability && <span class="notice">{{ ended: 'No longer offered', 'none-listed': 'No upcoming dates listed', 'site-offline': 'Operator’s website is offline' }[d.availability.status]}</span>}
       </span>
     </span>
     {standard ? (

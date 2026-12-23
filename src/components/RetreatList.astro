@@ -67,7 +67,7 @@ const compare = Object.fromEntries(
         f.location,
         l.data.groupSizeMax ? `${l.data.groupSizeMax} people` : 'Not listed',
         l.data.languages.join(', '),
-        l.data.availability?.note ?? "See the operator's site",
+        l.data.availability?.status === 'site-offline' ? 'Their website is offline' : l.data.availability?.note ?? "See the operator's site",
       ],
       checks: CHECKS.map((c) => l.data.vetting[c.key] === 'stated'),
     }];

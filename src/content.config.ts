@@ -25,8 +25,9 @@ const listings = defineCollection({
     priceAmount: z.number().positive().optional(),
     priceCurrency: z.enum(['AUD', 'USD', 'EUR']).optional(),
     // Set when there is nothing to book. 'ended' takes the listing out of the directory but keeps its page.
+    // 'site-offline' is for an operator whose own website can't be reached; it doesn't mean they have closed.
     availability: z.object({
-      status: z.enum(['none-listed', 'ended']),
+      status: z.enum(['none-listed', 'ended', 'site-offline']),
       note: z.string(),
       checked: z.coerce.date(),
     }).optional(),
