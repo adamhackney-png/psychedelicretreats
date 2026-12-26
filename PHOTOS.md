@@ -88,3 +88,4 @@ images:
 | Listing | Source | Permission | Date recorded | Photos used |
 | --- | --- | --- | --- | --- |
 | alalaho-netherlands | alalaho.org | Alalaho told Adam we can use images from their site (record the email/message here) | 2026-12-02 | 7, all from the Netherlands venue |
+| confluence-retreats-oregon | confluenceretreats.org | Operator agreed by email to photos from its website or BookRetreats page | 2026-12-27 | 7, no people: the session room, and the winter house (Illuminate Retreat) its site shows for December to March |
