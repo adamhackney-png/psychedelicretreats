@@ -165,3 +165,9 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] Cost guide: re-check flight, insurance and hotel ranges and the Netherlands and Jamaica totals against sources, then set `lastReviewed`. (adam/pr)
 - [ ] [planned 2027-01-04] /guides/breathwork-retreats-in-australia/ says we reviewed two operators, both near Byron Bay, and that neither publishes screening or pricing. We now list more, and The X Breath publishes both. Rewrite that section. (pr)
 - [ ] Extend the listing strip to /retreats/ayahuasca/ once its title test is judged, and to the other hubs if it lifts clicks. (pr — code)
+
+## Added by the growth sprint, 29 December 2026
+- [ ] Altered States listing: the pages behind its "fully legal and drug-free" quote and its list of health conditions no longer load (404). The July 2027 page says medical questions are case by case and names Port Stephens and Newcastle airport. Re-check and rewrite the listing. (auto)
+- [ ] Homepage tally: "Legal basis" counts breathwork providers as found even where the operator makes no legality statement, because breathwork needs none. The text beside it says "found" means the operator says so. Either leave breathwork out of that row or say so there. (pr)
+- [ ] The X Breath: Festival of Joy ends 3 January 2027. Replace it in the listing with the next Power Within date. (auto)
+- [ ] Once the published-details guide is live and indexed, offer it to journalists and researchers who write about retreat safety. (draft)
