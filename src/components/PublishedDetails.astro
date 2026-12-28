@@ -1,0 +1,80 @@
+---
+/** Counts and price ranges for the published-details guide, worked out from the listing files at build time. */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { Vetting } from '../lib/checks';
+import { audPrice, isCountedRetreat, listingFacts } from '../lib/listing-facts';
+
+interface Props {
+  part: 'summary' | 'countries' | 'prices';
+}
+const { part } = Astro.props;
+type Listing = CollectionEntry<'listings'>;
+
+const retreats = await getCollection('listings', isCountedRetreat);
+// Breathwork alone involves no controlled substance, so there is no legal basis to look for.
+const usesSubstance = (l: Listing) => l.data.categories.some((c) => c !== 'breathwork' && c !== 'integration');
+const says = (list: Listing[], key: keyof Vetting) => list.filter((l) => l.data.vetting[key] === 'stated').length;
+
+const countries = [...new Set(retreats.map((l) => l.data.country))]
+  .map((country) => ({ country, list: retreats.filter((l) => l.data.country === country) }))
+  .sort((a, b) => a.country.localeCompare(b.country));
+const label = (country: string) => (country === 'United States' ? 'United States (Oregon)' : country);
+const legal = (list: Listing[]) => {
+  const relevant = list.filter(usesSubstance);
+  return relevant.length ? `${says(relevant, 'legalJurisdiction')} of ${relevant.length}` : 'Not counted';
+};
+
+const isSession = (l: Listing) => !!l.data.priceFrom?.includes('session');
+const priceRows = countries.flatMap(({ country, list }) =>
+  [false, true].flatMap((session) => {
+    const priced = list.filter((l) => audPrice(l) && isSession(l) === session).sort((a, b) => audPrice(a)! - audPrice(b)!);
+    return priced.length ? [{ name: `${label(country)}${session ? ', single sessions' : ''}`, count: priced.length, low: priced[0], high: priced[priced.length - 1] }] : [];
+  }),
+);
+const today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Melbourne' });
+---
+
+{part === 'summary' && (
+  <p>
+    Of the {retreats.length} retreats and breathwork providers in our directory on {today}, {says(retreats, 'pricingDisclosed')} publish
+    a price and {says(retreats, 'medicalScreening')} describe medical screening. {says(retreats, 'emergencyProtocol')} say what happens
+    in an emergency, or that they have a plan for one. Among the {retreats.filter(usesSubstance).length} that use a psychedelic
+    substance, {says(retreats.filter(usesSubstance), 'legalJurisdiction')} state their legal basis.
+  </p>
+)}
+
+{part === 'countries' && (
+  <table>
+    <thead><tr><th scope="col">Country</th><th scope="col">Price</th><th scope="col">Medical screening</th><th scope="col">Legal basis</th><th scope="col">Emergency plan</th></tr></thead>
+    <tbody>
+      {[...countries, { country: 'All', list: retreats }].map(({ country, list }) => (
+        <tr>
+          <td><strong>{label(country)}</strong></td>
+          <td>{says(list, 'pricingDisclosed')} of {list.length}</td>
+          <td>{says(list, 'medicalScreening')} of {list.length}</td>
+          <td>{legal(list)}</td>
+          <td>{says(list, 'emergencyProtocol')} of {list.length}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+{part === 'prices' && (
+  <table>
+    <thead><tr><th scope="col">Country</th><th scope="col">Prices found</th><th scope="col">Lowest</th><th scope="col">Highest</th></tr></thead>
+    <tbody>
+      {priceRows.map((row) => (
+        <tr>
+          <td><strong>{row.name}</strong></td>
+          <td>{row.count}</td>
+          {(row.count > 1 ? [row.low, row.high] : [row.low]).map((l) => {
+            const f = listingFacts(l);
+            return <td><strong>{f.audLabel}</strong><br />{f.priceNote}<br /><a href={f.href}>{l.data.name}</a></td>;
+          })}
+          {row.count === 1 && <td>Only one found</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}

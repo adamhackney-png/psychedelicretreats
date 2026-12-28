@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORY_META, PRICE_BANDS } from './site';
+import { CATEGORY_META, PRICE_BANDS, isRetreatCategory } from './site';
 import { CATEGORY_FIELD, type FieldColor } from './pattern';
 import { listingImages } from './images';
 import { getEurToAudRate, getUsdToAudRate } from './fx';
@@ -15,6 +15,9 @@ export function audPrice({ data: d }: CollectionEntry<'listings'>): number | und
 
 /** False once an operator says a retreat has ended: its page stays up but it leaves every list and count. */
 export const isOffered = (l: CollectionEntry<'listings'>) => l.data.availability?.status !== 'ended';
+
+/** The retreats we count on the homepage and in the published-details guide. Never an Australian clinic (neutral mode). */
+export const isCountedRetreat = (l: CollectionEntry<'listings'>) => l.data.mode === 'standard' && isOffered(l) && l.data.categories.some(isRetreatCategory);
 
 /** Paid placements first (always labelled), then most recently updated. */
 const tier = (l: CollectionEntry<'listings'>) => (l.data.featuredTier === 'premium' ? 2 : l.data.featuredTier ? 1 : 0);
