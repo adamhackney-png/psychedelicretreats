@@ -89,3 +89,4 @@ images:
 | --- | --- | --- | --- | --- |
 | alalaho-netherlands | alalaho.org | Alalaho told Adam we can use images from their site (record the email/message here) | 2026-12-02 | 7, all from the Netherlands venue |
 | confluence-retreats-oregon | confluenceretreats.org | Operator agreed by email to photos from its website or BookRetreats page | 2026-12-27 | 7, no people: the session room, and the winter house (Illuminate Retreat) its site shows for December to March |
+| entheogenesis-netherlands | entheogenesis.nl | Operator agreed by email to photos from its website | 2026-12-28 | 5, no people, all from AVANI (Helvoirt), matched by the pond, forest and yurts the operator describes there. An altar photo was left out: its fireplace fits another venue. None yet from 't Zonnehuis or The Place To Be |
