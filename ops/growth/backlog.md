@@ -67,13 +67,13 @@ substances, legality stated for international content). Paid ads are not an opti
 ## Added by sprint 2026-11-16
 - [ ] [planned 2026-12-07] Listing pages: add a "next step" block linking to the destination page, category guide and 2–3 related listings (listings have no `relatedListings`), to push operator clicks. (pr — code)
 - [x] When PR #37's listing-page signup merges, pass `source="listing"` to it. (pr) — done 2026-11-10 in PR #40 (the signup came from PR #39).
-- [ ] [planned 2026-12-28] Re-verify cost-guide AUD figures with an "as of" date, then set `lastReviewed`. (adam/pr)
+- [ ] [partly done 2026-12-22, see "Added by sprint 2026-12-28"] Re-verify cost-guide AUD figures with an "as of" date, then set `lastReviewed`. (adam/pr)
 
 ## Added by report 2026-11-16
 - [x] [planned 2026-11-23] Title/description for the Peru vs Costa Rica vs Netherlands ayahuasca guide, from its safety and legality queries. (auto) — done 2026-11-16, live.
 - [ ] [planned 2026-11-30] A reason to subscribe beyond the monthly digest: e.g. the vetting checklist as a printable one-pager sent on signup (needs a MailerLite welcome automation). (adam + pr)
 - [ ] /guides/ index ranks near page one for "psilocybin retreat australia" and "psychedelic retreats australia" with no clicks: once the 2026-11-10 metadata has had 3-4 weeks, review its title/description and add a short intro naming those topics. (pr)
-- [ ] [planned 2026-12-28] /retreats/ and /retreats/psilocybin/ get views but no operator clicks: check the "Find an operator" step is prominent after the redesign. (pr)
+- [x] [planned 2026-12-28, live 2026-12-23] /retreats/ and /retreats/psilocybin/ get views but no operator clicks: check the "Find an operator" step is prominent after the redesign. (pr)
 - [ ] [planned 2026-12-07: Netherlands truffle guide] New guides toward the pages-live target: "What happens at a Netherlands truffle retreat", "Travel insurance and psychedelic retreats". (pr)
 - [ ] Plan dates run one week ahead of the calendar (the plan written on Monday 16 Nov is "week of 2026-11-23") because the sprint's guard keys on the done file name; harmless, but worth realigning by hand one week. (adam)
 
@@ -97,7 +97,7 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] The same `legalNote` treatment for /retreats/breathwork/ is not needed, but San Pedro has no sourced legal box yet; check whether any San Pedro listings exist before planning one. (pr)
 
 ## Added by report 2026-11-30
-- [ ] [planned 2026-12-21] /contact/ ranks about position 5 for "mushrooms retreat", which the psilocybin hub should own. Once the hub's 28 Nov legal box and title have had 3-4 weeks, check whether the hub has taken the query; if not, strengthen the hub's intro for it. (pr)
+- [ ] [planned 2026-12-21, hub wording live 2026-12-23; check late January] /contact/ ranks about position 5 for "mushrooms retreat", which the psilocybin hub should own. Once the hub's 28 Nov legal box and title have had 3-4 weeks, check whether the hub has taken the query; if not, strengthen the hub's intro for it. (pr)
 - [ ] The cost calculator ranks about position 6 for "how much does a private mental health retreat cost in australia?". That intent is broader than psychedelic retreats; if targeted, keep it to neutral cost information with no mental-health benefit framing (rules 1, 11). (pr)
 - [ ] Demand-gap sources were blocked again on 2026-11-30 (autocomplete and all four competitor sitemaps: fetch failed). Still needs the hosts added to the routine environment (see the 2026-11-23 item). (adam)
 - [ ] Guides index and hubs: once G-20261207-2 ships, review `/retreats/` and `/destinations/` metadata too (both get views but no operator clicks). (auto)
@@ -151,11 +151,19 @@ substances, legality stated for international content). Paid ads are not an opti
 - [ ] /tools/legality-map/ still has impressions but no clicks around position 24 after the 1 Dec metadata move. Its metadata is in src/content/pages/, which still goes to review until the classifier regex includes `pages` (see the 2026-12-07 item). Revisit in January. (pr)
 - [ ] Demand-gap sources blocked a fifth week running (2026-12-21: autocomplete and all four competitor sitemaps "fetch failed", proxy 403 for suggestqueries.google.com). Same fix as the 2026-11-23 item. (adam)
 
+## Added by report 2026-12-28
+- [ ] [planned 2027-01-04] Data page counted from our own listing files: what retreats publish about price, screening and legal basis, by country. (pr)
+- [ ] [planned 2027-01-04] Essence Institute listing: a section on what the operator publishes about safety and what we couldn't confirm, for "is essence institute netherlands legit and safe?" (around position 5, no clicks). If it earns clicks, repeat for other operators people search by name. (auto)
+- [ ] Once the data page is live, draft suggestions to the link targets in done/2026-11-02.md that it would suit. Never paid, never swapped for a listing. (draft)
+- [ ] Before any outreach draft goes out, check it against the live listing: the 23 Dec recheck made two waiting drafts wrong within days. (note)
+- [ ] Analytics counts our own visits: views jump on days we test the site. Mark internal traffic in GA4 so before/after comparisons mean something. (adam: GA4 setting)
+- [ ] Demand-gap sources blocked again (2026-12-28: autocomplete and all four competitor sitemaps "fetch failed"). Same fix as the 2026-11-23 item. (adam)
+
 ## Added by sprint 2026-12-28
-- [ ] Etnikas listing: the 7-day price differs on the operator's own site (US$1,700 home page, US$1,900 retreat page). Re-check and state both or the retreat page's. (auto — listing edit)
+- [ ] [planned 2027-01-04] Etnikas listing: the 7-day price differs on the operator's own site (US$1,700 home page, US$1,900 retreat page). Re-check and state both or the retreat page's. (auto — listing edit)
 - [ ] Peru destination page's cost table (program A$4,500–9,000) is above current prices for shorter programs; bring it into line with the cost guide once that PR merges. (pr)
 - [ ] Cost guide: re-check flight, insurance and hotel ranges and the Netherlands and Jamaica totals against sources, then set `lastReviewed`. (adam/pr)
-- [ ] /guides/breathwork-retreats-in-australia/ says we reviewed two operators, both near Byron Bay, and that neither publishes screening or pricing. We now list more, and The X Breath publishes both. Rewrite that section. (pr)
+- [ ] [planned 2027-01-04] /guides/breathwork-retreats-in-australia/ says we reviewed two operators, both near Byron Bay, and that neither publishes screening or pricing. We now list more, and The X Breath publishes both. Rewrite that section. (pr)
 - [ ] Extend the listing strip to /retreats/ayahuasca/ once its title test is judged, and to the other hubs if it lifts clicks. (pr — code)
 
 ## Links and rankings (added 2026-12-28)
@@ -167,3 +175,8 @@ from this list until that changes. Never buy links, and never make a link a cond
 - [ ] A data page from our own listings: what the retreats we list publish about price, screening and legal basis, counted from the listing files, with the method and date. Same rules as the listings: what operators publish, not a safety rating. (pr)
 - [ ] Offer the "Listed on" badge to operators once they've confirmed their listing is right. Optional, never a condition. (draft)
 - [ ] Give the thinly linked pages more links from related pages: /guides/psychedelic-clinical-trials-in-australia/, /destinations/costa-rica/. (auto)
+## Added by the growth sprint, 29 December 2026
+- [ ] Altered States listing: the pages behind its "fully legal and drug-free" quote and its list of health conditions no longer load (404). The July 2027 page says medical questions are case by case and names Port Stephens and Newcastle airport. Re-check and rewrite the listing. (auto)
+- [ ] Homepage tally: "Legal basis" counts breathwork providers as found even where the operator makes no legality statement, because breathwork needs none. The text beside it says "found" means the operator says so. Either leave breathwork out of that row or say so there. (pr)
+- [ ] The X Breath: Festival of Joy ends 3 January 2027. Replace it in the listing with the next Power Within date. (auto)
+- [ ] Once the published-details guide is live and indexed, offer it to journalists and researchers who write about retreat safety. (draft)
